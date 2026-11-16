@@ -1,3 +1,431 @@
 {
-  "tables": []
+  "tables": [
+    {
+      "id": "tjWPtJW6t1Y",
+      "sdkName": "admins",
+      "name": "Admins",
+      "primaryFieldId": "fbu7sjKB6py",
+      "fields": [
+        {
+          "id": "fbu7sjKB6py",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6GtjUCKv86",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "t2Tb3BpUUnR",
+      "sdkName": "voterProfiles",
+      "name": "Voter Profiles",
+      "primaryFieldId": "fvhs9EXttAf",
+      "fields": [
+        {
+          "id": "fvhs9EXttAf",
+          "sdkName": "fullName",
+          "definition": {
+            "name": "Full Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxn16Hnp5Wi",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1HsPw4GdMQ",
+          "sdkName": "studentId",
+          "definition": {
+            "name": "Student ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9y7p28gWvi",
+          "sdkName": "approvalStatus",
+          "definition": {
+            "name": "Approval Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "8G8U",
+                  "label": "Pending",
+                  "color": "yellow"
+                },
+                {
+                  "value": "k95T",
+                  "label": "Approved",
+                  "color": "green"
+                },
+                {
+                  "value": "pSMe",
+                  "label": "Rejected",
+                  "color": "red"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fw1daEhEsMe",
+          "sdkName": "user",
+          "definition": {
+            "name": "User",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": true
+            }
+          }
+        },
+        {
+          "id": "fghEUUuUj5Z",
+          "sdkName": "reviewedAt",
+          "definition": {
+            "name": "Reviewed At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fvHxeUEV8iQ",
+          "sdkName": "reviewedBy",
+          "definition": {
+            "name": "Reviewed By",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjyugFMFFWj",
+          "sdkName": "votes",
+          "definition": {
+            "name": "Votes",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1bsXFMPTfD",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "f8kwii6nVPh"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ti8E1ZN9L1o",
+      "sdkName": "elections",
+      "name": "Elections",
+      "primaryFieldId": "f19FDBrccSs",
+      "fields": [
+        {
+          "id": "f19FDBrccSs",
+          "sdkName": "title",
+          "definition": {
+            "name": "Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqkdmVVwrjK",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fnD5hFFQfwX",
+          "sdkName": "status",
+          "definition": {
+            "name": "Status",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "iGCs",
+                  "label": "Draft",
+                  "color": "gray"
+                },
+                {
+                  "value": "pYfN",
+                  "label": "Active",
+                  "color": "green"
+                },
+                {
+                  "value": "aoBE",
+                  "label": "Closed",
+                  "color": "orange"
+                },
+                {
+                  "value": "apLm",
+                  "label": "Declared",
+                  "color": "purple"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "frPCGSAUJnw",
+          "sdkName": "startedAt",
+          "definition": {
+            "name": "Started At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fuuRYRUS1KD",
+          "sdkName": "closedAt",
+          "definition": {
+            "name": "Closed At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f5NcLbVNR1S",
+          "sdkName": "declaredAt",
+          "definition": {
+            "name": "Declared At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f4tM7fvvW9y",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f85pJiy74Vz",
+          "sdkName": "candidates",
+          "definition": {
+            "name": "Candidates",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t8DywuXJVvQ",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fig1SZME43A"
+            }
+          }
+        },
+        {
+          "id": "foEdP4iZ4XA",
+          "sdkName": "votes",
+          "definition": {
+            "name": "Votes",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1bsXFMPTfD",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fqxgem3RFud"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t8DywuXJVvQ",
+      "sdkName": "candidates",
+      "name": "Candidates",
+      "primaryFieldId": "fcNgs4SAr9f",
+      "fields": [
+        {
+          "id": "fcNgs4SAr9f",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fig1SZME43A",
+          "sdkName": "election",
+          "definition": {
+            "name": "Election",
+            "type": "linked_record",
+            "template": {
+              "tableId": "ti8E1ZN9L1o",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "f85pJiy74Vz"
+            }
+          }
+        },
+        {
+          "id": "fhKFJJZubGQ",
+          "sdkName": "studentId",
+          "definition": {
+            "name": "Student ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbnRrsLPfei",
+          "sdkName": "manifesto",
+          "definition": {
+            "name": "Manifesto",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fr1ndLPy7LT",
+          "sdkName": "photoUrl",
+          "definition": {
+            "name": "Photo URL",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgaf6oG2VKr",
+          "sdkName": "votes",
+          "definition": {
+            "name": "Votes",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t1bsXFMPTfD",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fxiZKGr1mkg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t1bsXFMPTfD",
+      "sdkName": "votes",
+      "name": "Votes",
+      "primaryFieldId": "fhtESCrfvWU",
+      "fields": [
+        {
+          "id": "fhtESCrfvWU",
+          "sdkName": "voteKey",
+          "definition": {
+            "name": "Vote Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fqxgem3RFud",
+          "sdkName": "election",
+          "definition": {
+            "name": "Election",
+            "type": "linked_record",
+            "template": {
+              "tableId": "ti8E1ZN9L1o",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "foEdP4iZ4XA"
+            }
+          }
+        },
+        {
+          "id": "f8kwii6nVPh",
+          "sdkName": "voter",
+          "definition": {
+            "name": "Voter",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t2Tb3BpUUnR",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fjyugFMFFWj"
+            }
+          }
+        },
+        {
+          "id": "fxiZKGr1mkg",
+          "sdkName": "candidate",
+          "definition": {
+            "name": "Candidate",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t8DywuXJVvQ",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fgaf6oG2VKr"
+            }
+          }
+        },
+        {
+          "id": "fiueWELaaM4",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    }
+  ]
 }

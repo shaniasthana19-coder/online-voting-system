@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Voters · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <div class="row between"><h1>Manage voters</h1><button class="btn" id="newBtn">+ Create voter</button></div>
+  <p class="subtitle">Approve registrations and keep voter records up to date.</p>
+  <div id="msg"></div>
+  <form id="filters" class="row" style="margin-bottom:16px">
+    <label for="search" class="sr" style="display:none">Search</label>
+    <input id="search" placeholder="Search name, student ID or email…" style="max-width:320px" aria-label="Search voters">
+    <select id="status" aria-label="Filter by status" style="max-width:180px">
+      <option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
+    </select>
+    <select id="sort" aria-label="Sort" style="max-width:180px">
+      <option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="student_id">Student ID</option>
+    </select>
+  </form>
+  <div id="list"><div class="loading">Loading…</div></div>
+  <div class="row between" style="margin-top:12px"><span id="pageInfo" class="muted"></span>
+    <div class="row"><button class="btn outline sm" id="prev">Previous</button><button class="btn outline sm" id="next">Next</button></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle" style="margin-top:0">Voter</h2>
+  <div id="dlgMsg"></div>
+  <form id="voterForm" novalidate>
+    <div class="field"><label for="f-name">Full name</label><input id="f-name" name="fullName"></div>
+    <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email"></div>
+    <div class="field"><label for="f-sid">Student ID</label><input id="f-sid" name="studentId"></div>
+    <div class="field" id="pwField"><label for="f-pw">Initial password (min 8)</label><input id="f-pw" name="password" type="password"></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn outline" id="cancel">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('admin');
+  let page = 1, pages = 1, editingId = null, debounce;
+
+  async function load() {
+    const p = new URLSearchParams({ page, limit: 10, sort: $('#sort').value });
+    if ($('#search').value.trim()) p.set('search', $('#search').value.trim());
+    if ($('#status').value) p.set('status', $('#status').value);
+    try {
+      const { data, pagination } = await api('/voters?' + p);
+      pages = pagination.pages;
+      $('#pageInfo').textContent = `${pagination.total} voters · Page ${pagination.page} of ${pages}`;
+      $('#prev').disabled = page <= 1; $('#next').disabled = page >= pages;
+      $('#list').innerHTML = data.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Student ID</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+        ${data.map((v) => `<tr><td>${esc(v.full_name)}</td><td>${esc(v.student_id)}</td><td>${esc(v.email)}</td><td>${badge(v.approval_status)}</td>
+          <td class="row">
+            ${v.approval_status !== 'approved' ? `<button class="btn sm" data-act="approved" data-id="${v.id}">Approve</button>` : ''}
+            ${v.approval_status !== 'rejected' ? `<button class="btn ghost sm" data-act="rejected" data-id="${v.id}">Reject</button>` : ''}
+            <button class="btn outline sm" data-act="edit" data-id="${v.id}">Edit</button>
+            <button class="btn ghost sm" data-act="delete" data-id="${v.id}" ${v.has_voted ? 'disabled title="Voter has recorded votes"' : ''}>Delete</button>
+          </td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No voters match your search.</div>';
+    } catch (e) { showAlert($('#list'), e.message); }
+  }
+
+  $('#list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    showAlert($('#msg'), '');
+    try {
+      if (act === 'edit') return openDialog((await api(`/voters/${id}`)).data);
+      if (act === 'delete') {
+        if (!confirm('Delete this voter? This cannot be undone.')) return;
+        await withBusy(b, '…', () => api(`/voters/${id}`, { method: 'DELETE' }));
+      } else await withBusy(b, '…', () => api(`/voters/${id}/approval`, { method: 'PATCH', body: { status: act } }));
+      showAlert($('#msg'), 'Saved.', 'success'); load();
+    } catch (err) { showAlert($('#msg'), err.message); }
+  });
+
+  function openDialog(v) {
+    editingId = v?.id || null;
+    const f = $('#voterForm'); f.reset(); showFieldErrors(f); showAlert($('#dlgMsg'), '');
+    $('#dlgTitle').textContent = v ? 'Edit voter' : 'Create voter (approved)';
+    $('#pwField').hidden = !!v;
+    if (v) { f.fullName.value = v.full_name; f.email.value = v.email; f.studentId.value = v.student_id; }
+    $('#dlg').showModal();
+  }
+  $('#newBtn').onclick = () => openDialog(null);
+  $('#cancel').onclick = () => $('#dlg').close();
+  $('#voterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const body = { fullName: f.fullName.value.trim(), email: f.email.value.trim(), studentId: f.studentId.value.trim() };
+    if (!editingId) body.password = f.password.value;
+    const errors = [];
+    if (body.fullName.length < 2) errors.push({ field: 'fullName', message: 'Enter a full name.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) errors.push({ field: 'email', message: 'Enter a valid email.' });
+    if (!/^[A-Za-z0-9-]{3,20}$/.test(body.studentId)) errors.push({ field: 'studentId', message: '3–20 letters, numbers or dashes.' });
+    if (!editingId && body.password.length < 8) errors.push({ field: 'password', message: 'At least 8 characters.' });
+    showFieldErrors(f, errors); if (errors.length) return;
+    await withBusy(f.querySelector('[type=submit]'), 'Saving…', async () => {
+      try {
+        await api(editingId ? `/voters/${editingId}` : '/voters', { method: editingId ? 'PATCH' : 'POST', body });
+        $('#dlg').close(); showAlert($('#msg'), 'Voter saved.', 'success'); load();
+      } catch (err) { showAlert($('#dlgMsg'), err.message); showFieldErrors(f, err.errors); }
+    });
+  });
+
+  $('#search').addEventListener('input', () => { clearTimeout(debounce); debounce = setTimeout(() => { page = 1; load(); }, 350); });
+  $('#status').onchange = $('#sort').onchange = () => { page = 1; load(); };
+  $('#filters').onsubmit = (e) => e.preventDefault();
+  $('#prev').onclick = () => { page--; load(); };
+  $('#next').onclick = () => { page++; load(); };
+  requireUser('admin').then(load).catch(() => {});
+</script>
+</body>
+</html>

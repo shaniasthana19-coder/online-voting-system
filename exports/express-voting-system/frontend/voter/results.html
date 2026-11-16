@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <a href="/voter/elections.html">← All elections</a>
+  <div id="results" style="margin-top:12px"><div class="loading">Loading…</div></div>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/results.js"></script>
+<script>
+  renderLayout('voter');
+  requireUser('voter').then(() => startResults(Number(qs('id')), $('#results'))).catch(() => {});
+</script>
+</body>
+</html>

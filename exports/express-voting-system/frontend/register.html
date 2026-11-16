@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <div class="card form">
+    <h1>Voter registration</h1>
+    <p class="subtitle">Your account stays <b>pending</b> until an admin approves it.</p>
+    <div id="msg"></div>
+    <form id="regForm" novalidate>
+      <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="studentId">Student ID</label><input id="studentId" name="studentId" placeholder="e.g. CS2024-017" required></div>
+      <div class="field"><label for="password">Password (min 8 characters)</label><input id="password" name="password" type="password" autocomplete="new-password" required></div>
+      <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required></div>
+      <button class="btn" type="submit" style="width:100%">Register</button>
+    </form>
+    <p class="muted">Already registered? <a href="/login.html">Log in</a>.</p>
+  </div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('public');
+  $('#regForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const v = { fullName: f.fullName.value.trim(), email: f.email.value.trim(), studentId: f.studentId.value.trim(), password: f.password.value, confirmPassword: f.confirmPassword.value };
+    const errors = [];
+    if (v.fullName.length < 2) errors.push({ field: 'fullName', message: 'Enter your full name.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.push({ field: 'email', message: 'Enter a valid email address.' });
+    if (!/^[A-Za-z0-9-]{3,20}$/.test(v.studentId)) errors.push({ field: 'studentId', message: 'Student ID must be 3–20 letters, numbers or dashes.' });
+    if (v.password.length < 8) errors.push({ field: 'password', message: 'Password must be at least 8 characters.' });
+    if (v.password !== v.confirmPassword) errors.push({ field: 'confirmPassword', message: 'Passwords do not match.' });
+    showFieldErrors(f, errors); showAlert($('#msg'), '');
+    if (errors.length) return;
+    await withBusy(f.querySelector('button'), 'Registering…', async () => {
+      try {
+        await api('/auth/register', { method: 'POST', body: v });
+        location.href = '/login.html?registered=1';
+      } catch (err) { showAlert($('#msg'), err.message); showFieldErrors(f, err.errors); }
+    });
+  });
+</script>
+</body>
+</html>

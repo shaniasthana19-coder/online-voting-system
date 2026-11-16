@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Elections · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <div class="row between"><h1>Manage elections</h1><button class="btn" id="newBtn">+ New election</button></div>
+  <p class="subtitle">Draft → Active → Closed → Declared</p>
+  <div id="msg"></div>
+  <div id="list"><div class="loading">Loading…</div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle" style="margin-top:0">Election</h2>
+  <div id="dlgMsg"></div>
+  <form id="elForm" novalidate>
+    <div class="field"><label for="f-title">Title</label><input id="f-title" name="title" maxlength="150"></div>
+    <div class="field"><label for="f-desc">Description</label><textarea id="f-desc" name="description" rows="4" maxlength="1000"></textarea></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn outline" id="cancel">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('admin');
+  let items = [], editingId = null;
+
+  async function load() {
+    try {
+      items = (await api('/elections')).data;
+      $('#list').innerHTML = items.length ? `<div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Candidates</th><th>Votes</th><th>Actions</th></tr></thead><tbody>
+        ${items.map((e) => `<tr><td>${esc(e.title)}</td><td>${badge(e.status)}</td><td>${e.candidate_count}</td><td>${e.vote_count}</td>
+        <td class="row">
+          <a class="btn outline sm" href="/admin/candidates.html?id=${e.id}">Candidates</a>
+          ${e.status !== 'declared' ? `<button class="btn ghost sm" data-act="edit" data-id="${e.id}">Edit</button>` : ''}
+          ${e.status === 'draft' ? `<button class="btn sm" data-act="active" data-id="${e.id}">Start</button>` : ''}
+          ${e.status === 'active' ? `<button class="btn sm" data-act="closed" data-id="${e.id}">Stop</button>` : ''}
+          ${e.status !== 'draft' ? `<a class="btn ghost sm" href="/admin/results.html?id=${e.id}">Vote counts</a>` : ''}
+          ${e.status === 'draft' ? `<button class="btn ghost sm" data-act="delete" data-id="${e.id}">Delete</button>` : ''}
+        </td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No elections yet.</div>';
+    } catch (e) { showAlert($('#list'), e.message); }
+  }
+
+  $('#list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    if (act === 'edit') return openDialog(items.find((x) => String(x.id) === id));
+    const q = { active: 'Start this election? Candidates will be locked.', closed: 'Stop voting? This cannot be reopened.', delete: 'Delete this draft election and its candidates?' }[act];
+    if (!confirm(q)) return;
+    try {
+      await withBusy(b, '…', () => act === 'delete'
+        ? api(`/elections/${id}`, { method: 'DELETE' })
+        : api(`/elections/${id}/status`, { method: 'PATCH', body: { status: act } }));
+      showAlert($('#msg'), 'Done.', 'success'); load();
+    } catch (err) { showAlert($('#msg'), err.message); }
+  });
+
+  function openDialog(el) {
+    editingId = el?.id || null;
+    const f = $('#elForm'); f.reset(); showFieldErrors(f); showAlert($('#dlgMsg'), '');
+    $('#dlgTitle').textContent = el ? 'Edit election' : 'New election';
+    if (el) { f.title.value = el.title; f.description.value = el.description || ''; }
+    $('#dlg').showModal();
+  }
+  $('#newBtn').onclick = () => openDialog(null);
+  $('#cancel').onclick = () => $('#dlg').close();
+  $('#elForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, body = { title: f.title.value.trim(), description: f.description.value.trim() };
+    if (body.title.length < 3) return showFieldErrors(f, [{ field: 'title', message: 'Title must be at least 3 characters.' }]);
+    await withBusy(f.querySelector('[type=submit]'), 'Saving…', async () => {
+      try {
+        await api(editingId ? `/elections/${editingId}` : '/elections', { method: editingId ? 'PATCH' : 'POST', body });
+        $('#dlg').close(); showAlert($('#msg'), 'Election saved.', 'success'); load();
+      } catch (err) { showAlert($('#dlgMsg'), err.message); showFieldErrors(f, err.errors); }
+    });
+  });
+  requireUser('admin').then(load).catch(() => {});
+</script>
+</body>
+</html>

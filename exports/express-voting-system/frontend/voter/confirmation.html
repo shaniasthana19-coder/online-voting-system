@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote Confirmation · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <div class="card form" style="text-align:center">
+    <div style="font-size:48px;color:var(--success)" aria-hidden="true">✓</div>
+    <h1>Vote submitted</h1>
+    <p id="text" class="muted">Your vote was recorded.</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn" id="resultsLink" href="#">View live results</a>
+      <a class="btn outline" href="/voter/dashboard.html">Back to dashboard</a>
+    </div>
+  </div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('voter');
+  requireUser('voter').then(async () => {
+    const id = Number(qs('id'));
+    $('#resultsLink').href = `/voter/results.html?id=${id}`;
+    const last = JSON.parse(sessionStorage.getItem('lastVote') || 'null');
+    if (last) $('#text').innerHTML = `Your vote for <b>${esc(last.candidateName)}</b> in “${esc(last.electionTitle)}” was recorded.`;
+    // Double-check with the server rather than trusting the browser alone.
+    const { data } = await api(`/elections/${id}/my-vote-status`);
+    if (!data.hasVoted) $('#text').textContent = 'No vote was found for this election.';
+  }).catch(() => {});
+</script>
+</body>
+</html>

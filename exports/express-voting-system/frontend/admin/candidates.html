@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Candidates · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <a href="/admin/elections.html">← All elections</a>
+  <div class="row between" style="margin-top:12px"><h1 id="title">Candidates</h1><span id="status"></span></div>
+  <p class="subtitle" id="note"></p>
+  <div id="msg"></div>
+  <button class="btn" id="newBtn" hidden style="margin-bottom:16px">+ Add candidate</button>
+  <div id="list"><div class="loading">Loading…</div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle" style="margin-top:0">Candidate</h2>
+  <div id="dlgMsg"></div>
+  <form id="cForm" novalidate>
+    <div class="field"><label for="f-name">Name</label><input id="f-name" name="name"></div>
+    <div class="field"><label for="f-sid">Student ID</label><input id="f-sid" name="studentId"></div>
+    <div class="field"><label for="f-man">Short manifesto (max 500)</label><textarea id="f-man" name="manifesto" rows="4" maxlength="500"></textarea></div>
+    <div class="field"><label for="f-photo">Photo (JPEG or PNG, max 2 MB)</label><input id="f-photo" name="photo" type="file" accept="image/jpeg,image/png"></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn outline" id="cancel">Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('admin');
+  const electionId = Number(qs('id'));
+  let cands = [], editingId = null, isDraft = false;
+
+  async function load() {
+    try {
+      const [{ data: e }, { data }] = await Promise.all([api(`/elections/${electionId}`), api(`/elections/${electionId}/candidates`)]);
+      cands = data; isDraft = e.status === 'draft';
+      $('#title').textContent = e.title; $('#status').innerHTML = badge(e.status);
+      $('#note').textContent = isDraft ? 'Add at least 2 candidates, then start the election.' : 'Candidates are locked because the election has started.';
+      $('#newBtn').hidden = !isDraft;
+      $('#list').innerHTML = cands.length ? '<div class="grid">' + cands.map((c) => `
+        <div class="card"><div class="candidate">${avatar(c.photo_path, c.name)}
+          <div><b>${esc(c.name)}</b><div class="muted">${esc(c.student_id)}</div><p class="muted">${esc(c.manifesto || '')}</p></div></div>
+          ${isDraft ? `<div class="row"><button class="btn outline sm" data-act="edit" data-id="${c.id}">Edit</button><button class="btn ghost sm" data-act="delete" data-id="${c.id}">Delete</button></div>` : ''}
+        </div>`).join('') + '</div>' : '<div class="empty">No candidates yet.</div>';
+    } catch (err) { showAlert($('#list'), err.message); }
+  }
+
+  $('#list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    if (b.dataset.act === 'edit') return openDialog(cands.find((c) => String(c.id) === b.dataset.id));
+    if (!confirm('Delete this candidate?')) return;
+    try { await withBusy(b, '…', () => api(`/candidates/${b.dataset.id}`, { method: 'DELETE' })); showAlert($('#msg'), 'Candidate deleted.', 'success'); load(); }
+    catch (err) { showAlert($('#msg'), err.message); }
+  });
+
+  function openDialog(c) {
+    editingId = c?.id || null;
+    const f = $('#cForm'); f.reset(); showFieldErrors(f); showAlert($('#dlgMsg'), '');
+    $('#dlgTitle').textContent = c ? 'Edit candidate' : 'Add candidate';
+    if (c) { f.name.value = c.name; f.studentId.value = c.student_id; f.manifesto.value = c.manifesto || ''; }
+    $('#dlg').showModal();
+  }
+  $('#newBtn').onclick = () => openDialog(null);
+  $('#cancel').onclick = () => $('#dlg').close();
+
+  $('#cForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, file = f.photo.files[0], errors = [];
+    if (f.name.value.trim().length < 2) errors.push({ field: 'name', message: 'Enter the candidate’s name.' });
+    if (!/^[A-Za-z0-9-]{3,20}$/.test(f.studentId.value.trim())) errors.push({ field: 'studentId', message: '3–20 letters, numbers or dashes.' });
+    if (file && !['image/jpeg', 'image/png'].includes(file.type)) errors.push({ field: 'photo', message: 'Only JPEG or PNG images.' });
+    if (file && file.size > 2 * 1024 * 1024) errors.push({ field: 'photo', message: 'Image must be 2 MB or smaller.' });
+    showFieldErrors(f, errors); if (errors.length) return;
+    // multipart/form-data so multer can receive the photo
+    const form = new FormData(f);
+    if (!file) form.delete('photo');
+    await withBusy(f.querySelector('[type=submit]'), 'Saving…', async () => {
+      try {
+        await api(editingId ? `/candidates/${editingId}` : `/elections/${electionId}/candidates`, { method: editingId ? 'PATCH' : 'POST', form });
+        $('#dlg').close(); showAlert($('#msg'), 'Candidate saved.', 'success'); load();
+      } catch (err) { showAlert($('#dlgMsg'), err.message); showFieldErrors(f, err.errors); }
+    });
+  });
+  requireUser('admin').then(load).catch(() => {});
+</script>
+</body>
+</html>

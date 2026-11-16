@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Declare Final Results · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <h1>Declare final results</h1>
+  <p class="subtitle">Only closed elections can be declared. Declared elections can no longer be changed.</p>
+  <div id="msg"></div>
+  <div id="list"><div class="loading">Loading…</div></div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('admin');
+  async function load() {
+    try {
+      const { data } = await api('/elections');
+      const rows = data.filter((e) => e.status === 'closed' || e.status === 'declared');
+      $('#list').innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Election</th><th>Status</th><th>Votes</th><th>Actions</th></tr></thead><tbody>
+        ${rows.map((e) => `<tr><td>${esc(e.title)}</td><td>${badge(e.status)}</td><td>${e.vote_count}</td><td class="row">
+          <a class="btn outline sm" href="/admin/results.html?id=${e.id}">View counts</a>
+          ${e.status === 'closed' ? `<button class="btn sm" data-id="${e.id}">Declare</button>` : ''}
+        </td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No closed elections yet. Stop an active election first.</div>';
+    } catch (e) { showAlert($('#list'), e.message); }
+  }
+  $('#list').addEventListener('click', async (e) => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    if (!confirm('Declare final results? This cannot be undone.')) return;
+    try { await withBusy(b, '…', () => api(`/elections/${b.dataset.id}/declare`, { method: 'POST' })); showAlert($('#msg'), 'Final results declared.', 'success'); load(); }
+    catch (err) { showAlert($('#msg'), err.message); }
+  });
+  requireUser('admin').then(load).catch(() => {});
+</script>
+</body>
+</html>

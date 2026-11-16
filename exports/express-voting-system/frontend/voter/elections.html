@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elections · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <h1>Elections</h1>
+  <p class="subtitle">Browse elections, view candidates, vote and see results.</p>
+  <div id="list"><div class="loading">Loading…</div></div>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/voter.js"></script>
+<script>
+  renderLayout('voter');
+  (async () => {
+    const me = await requireUser('voter');
+    try { const { data } = await api('/elections'); $('#list').innerHTML = electionCards(data, me); }
+    catch (e) { showAlert($('#list'), e.message); }
+  })();
+</script>
+</body>
+</html>

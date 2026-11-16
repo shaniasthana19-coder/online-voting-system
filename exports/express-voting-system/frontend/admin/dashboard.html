@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <h1>Admin dashboard</h1>
+  <p class="subtitle">Overview of voters, elections and votes.</p>
+  <div id="stats" class="stats"><div class="loading">Loading…</div></div>
+  <h2>Recent elections</h2>
+  <div id="recent"></div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('admin');
+  (async () => {
+    await requireUser('admin');
+    try {
+      const { data } = await api('/admin/dashboard');
+      const s = data.stats;
+      $('#stats').innerHTML = [['Total voters', s.totalVoters], ['Pending approvals', s.pendingVoters], ['Approved voters', s.approvedVoters],
+        ['Total elections', s.totalElections], ['Active elections', s.activeElections], ['Total candidates', s.totalCandidates], ['Total votes', s.totalVotes]]
+        .map(([l, v]) => `<div class="card stat"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('');
+      $('#recent').innerHTML = data.recentElections.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Title</th><th>Status</th><th>Votes</th><th></th></tr></thead><tbody>
+        ${data.recentElections.map((e) => `<tr><td>${esc(e.title)}</td><td>${badge(e.status)}</td><td>${e.vote_count}</td>
+          <td><a class="btn outline sm" href="/admin/candidates.html?id=${e.id}">Manage</a></td></tr>`).join('')}
+        </tbody></table></div>` : '<div class="empty">No elections yet. <a href="/admin/elections.html">Create one</a>.</div>';
+    } catch (e) { showAlert($('#stats'), e.message); }
+  })();
+</script>
+</body>
+</html>

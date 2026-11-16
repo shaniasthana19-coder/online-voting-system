@@ -1,0 +1,45 @@
+import { z } from 'zod';
+import { createEndpoint } from 'zitejs/backend';
+import { zite } from 'zitejs/db';
+import { fail, getProfile, isAdmin } from '../server/auth';
+
+export default createEndpoint({
+  description: 'Gets one election with its candidates and the caller’s vote status',
+  authenticated: true,
+  inputSchema: z.object({ id: z.string() }),
+  outputSchema: z.object({
+    election: z.object({ id: z.string(), title: z.string(), description: z.string(), status: z.string() }),
+    candidates: z.array(z.object({ id: z.string(), name: z.string(), studentId: z.string(), manifesto: z.string(), photoUrl: z.string() })),
+    hasVoted: z.boolean(),
+    votedFor: z.string().nullable(),
+  }),
+  execute: async ({ input, context }) => {
+    const e = await zite.elections.findOne({ id: input.id });
+    const admin = await isAdmin(context.user);
+    if (!e || (!admin && e.status === 'Draft')) fail('Election not found.');
+    const { rows } = await zite.sql({
+      query: `SELECT c.id, c."name", c."studentId", c."manifesto", c."photoUrl" FROM "Candidates" c
+        JOIN "CandidatesElections" ce ON ce."candidatesId" = c.id WHERE ce."electionsId" = $1 ORDER BY c."name"`,
+      params: [input.id],
+    });
+    let votedFor: string | null = null;
+    let hasVoted = false;
+    const profile = admin ? undefined : await getProfile(context.user);
+    if (profile) {
+      const v = await zite.sql({
+        query: `SELECT c."name" FROM "Votes" v LEFT JOIN "CandidatesVotes" cv ON cv."votesId" = v.id
+          LEFT JOIN "Candidates" c ON c.id = cv."candidatesId" WHERE v."voteKey" = $1 LIMIT 1`,
+        params: [`${input.id}:${profile.id}`],
+      });
+      if (v.rows[0]) { hasVoted = true; votedFor = String(v.rows[0].name ?? ''); }
+    }
+    return {
+      election: { id: e.id, title: e.title ?? '', description: e.description ?? '', status: e.status ?? 'Draft' },
+      candidates: rows.map((r) => ({
+        id: String(r.id), name: String(r.name ?? ''), studentId: String(r.studentId ?? ''),
+        manifesto: String(r.manifesto ?? ''), photoUrl: String(r.photoUrl ?? ''),
+      })),
+      hasVoted, votedFor,
+    };
+  },
+});

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Candidates · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <a href="/voter/elections.html">← All elections</a>
+  <div class="row between" style="margin-top:12px"><h1 id="title">Candidates</h1><span id="status"></span></div>
+  <p class="subtitle" id="desc"></p>
+  <div id="actions" class="row" style="margin-bottom:20px"></div>
+  <div id="list"><div class="loading">Loading…</div></div>
+</main>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('voter');
+  const id = Number(qs('id'));
+  (async () => {
+    const me = await requireUser('voter');
+    try {
+      const [{ data: e }, { data: cands }, { data: vs }] = await Promise.all([
+        api(`/elections/${id}`), api(`/elections/${id}/candidates`), api(`/elections/${id}/my-vote-status`)]);
+      $('#title').textContent = e.title; $('#desc').textContent = e.description || ''; $('#status').innerHTML = badge(e.status);
+      let actions = `<a class="btn outline" href="/voter/results.html?id=${id}">View results</a>`;
+      if (vs.hasVoted) actions = '<span class="alert success" style="margin:0">✓ You have voted in this election.</span>' + actions;
+      else if (e.status === 'active' && me.approvalStatus === 'approved') actions = `<a class="btn" href="/voter/vote.html?id=${id}">Cast your vote</a>` + actions;
+      else if (me.approvalStatus !== 'approved') actions = `<span class="alert info" style="margin:0">Your status is ${esc(me.approvalStatus)} — only approved voters can vote.</span>` + actions;
+      $('#actions').innerHTML = actions;
+      $('#list').innerHTML = cands.length ? '<div class="grid">' + cands.map((c) => `
+        <div class="card candidate">${avatar(c.photo_path, c.name)}
+          <div><b>${esc(c.name)}</b><div class="muted">${esc(c.student_id)}</div><p class="muted">${esc(c.manifesto || 'No manifesto provided.')}</p></div>
+        </div>`).join('') + '</div>' : '<div class="empty">No candidates yet.</div>';
+    } catch (err) { showAlert($('#list'), err.message); }
+  })();
+</script>
+</body>
+</html>

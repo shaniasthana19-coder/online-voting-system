@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cast Vote · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <a id="back" href="/voter/elections.html">← Back</a>
+  <h1 id="title" style="margin-top:12px">Cast your vote</h1>
+  <p class="subtitle">Select one candidate, review, then confirm. Votes cannot be changed afterwards.</p>
+  <div id="msg"></div>
+  <div id="list" role="radiogroup" aria-label="Candidates"><div class="loading">Loading…</div></div>
+  <div class="card row between" style="margin-top:20px">
+    <span id="selected" class="muted">No candidate selected.</span>
+    <button class="btn" id="reviewBtn" disabled>Review vote</button>
+  </div>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle" style="margin-top:0">Confirm your vote</h2>
+  <p id="confirmText"></p>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn outline" id="cancelBtn">Go back</button>
+    <button class="btn" id="submitBtn">Submit vote</button>
+  </div>
+</dialog>
+<script src="/js/common.js"></script>
+<script>
+  renderLayout('voter');
+  const id = Number(qs('id'));
+  let chosen = null, election = null;
+  $('#back').href = `/voter/candidates.html?id=${id}`;
+  (async () => {
+    const me = await requireUser('voter');
+    try {
+      const [{ data: e }, { data: cands }, { data: vs }] = await Promise.all([
+        api(`/elections/${id}`), api(`/elections/${id}/candidates`), api(`/elections/${id}/my-vote-status`)]);
+      election = e; $('#title').textContent = `Vote: ${e.title}`;
+      // These checks are for a friendly UI only — the server enforces every rule again.
+      if (vs.hasVoted) return blocked('You have already voted in this election.');
+      if (me.approvalStatus !== 'approved') return blocked(`Your voter status is ${me.approvalStatus}. Only approved voters can vote.`);
+      if (e.status !== 'active') return blocked('Voting is not open for this election.');
+      $('#list').innerHTML = '<div class="grid">' + cands.map((c) => `
+        <button type="button" class="card candidate" role="radio" aria-checked="false" data-id="${c.id}" data-name="${esc(c.name)}">
+          ${avatar(c.photo_path, c.name)}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.student_id)}</div><p class="muted">${esc(c.manifesto || '')}</p></div>
+        </button>`).join('') + '</div>';
+      document.querySelectorAll('[role=radio]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[role=radio]').forEach((x) => x.setAttribute('aria-checked', 'false'));
+        b.setAttribute('aria-checked', 'true');
+        chosen = { id: Number(b.dataset.id), name: b.dataset.name };
+        $('#selected').innerHTML = `Selected: <b>${esc(chosen.name)}</b>`; $('#reviewBtn').disabled = false;
+      }));
+    } catch (err) { showAlert($('#msg'), err.message); $('#list').innerHTML = ''; }
+  })();
+  function blocked(msg) { showAlert($('#msg'), msg, 'info'); $('#list').innerHTML = ''; $('#reviewBtn').hidden = true; }
+
+  $('#reviewBtn').onclick = () => { $('#confirmText').innerHTML = `You are voting for <b>${esc(chosen.name)}</b> in “${esc(election.title)}”.`; $('#confirm').showModal(); };
+  $('#cancelBtn').onclick = () => $('#confirm').close();
+  $('#submitBtn').onclick = (e) => withBusy(e.target, 'Submitting…', async () => {
+    try {
+      const { data } = await api(`/elections/${id}/votes`, { method: 'POST', body: { candidateId: chosen.id } });
+      sessionStorage.setItem('lastVote', JSON.stringify(data));
+      location.href = `/voter/confirmation.html?id=${id}`;
+    } catch (err) { $('#confirm').close(); showAlert($('#msg'), err.message); }
+  });
+</script>
+</body>
+</html>

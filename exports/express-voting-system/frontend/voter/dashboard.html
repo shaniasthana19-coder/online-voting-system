@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voter Dashboard · Online Voting System</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <h1 id="hello">Voter dashboard</h1>
+  <p class="subtitle" id="who"></p>
+  <div id="approval"></div>
+  <h2>Elections</h2>
+  <div id="list"><div class="loading">Loading…</div></div>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/voter.js"></script>
+<script>
+  renderLayout('voter');
+  const TEXT = {
+    pending: 'Your registration is waiting for admin approval. You can browse elections but cannot vote yet.',
+    approved: 'You are approved and can vote once in each active election.',
+    rejected: 'Your registration was rejected. Contact your class admin if this is a mistake.',
+  };
+  (async () => {
+    const me = await requireUser('voter');
+    $('#hello').textContent = `Hi, ${me.fullName.split(' ')[0]}`;
+    $('#who').textContent = `Student ID ${me.studentId} · ${me.email}`;
+    $('#approval').innerHTML = `<div class="card"><div class="row"><b>Approval status</b>${badge(me.approvalStatus)}</div><p class="muted" style="margin-bottom:0">${TEXT[me.approvalStatus]}</p></div>`;
+    try { const { data } = await api('/elections'); $('#list').innerHTML = electionCards(data, me); }
+    catch (e) { showAlert($('#list'), e.message); }
+  })();
+</script>
+</body>
+</html>
