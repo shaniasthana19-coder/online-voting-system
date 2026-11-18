@@ -13,7 +13,6 @@ import type { default as _GetResultsEp } from '../src/api/getResults';
 import type { default as _ListElectionsEp } from '../src/api/listElections';
 import type { default as _ListVotersEp } from '../src/api/listVoters';
 import type { default as _MeEp } from '../src/api/me';
-import type { default as _PublicSummaryEp } from '../src/api/publicSummary';
 import type { default as _RegisterVoterEp } from '../src/api/registerVoter';
 import type { default as _SaveCandidateEp } from '../src/api/saveCandidate';
 import type { default as _SaveElectionEp } from '../src/api/saveElection';
@@ -76,11 +75,6 @@ export type MeInputType = NonNullable<_MeCfg['inputSchema']> extends { _input: i
 export type MeOutputType = Awaited<ReturnType<_MeCfg['execute']>>;
 export const me = createCaller<MeInputType, MeOutputType>('me');
 
-type _PublicSummaryCfg = typeof _PublicSummaryEp;
-export type PublicSummaryInputType = NonNullable<_PublicSummaryCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PublicSummaryCfg['execute']>[0]['input'];
-export type PublicSummaryOutputType = Awaited<ReturnType<_PublicSummaryCfg['execute']>>;
-export const publicSummary = createCaller<PublicSummaryInputType, PublicSummaryOutputType>('publicSummary');
-
 type _RegisterVoterCfg = typeof _RegisterVoterEp;
 export type RegisterVoterInputType = NonNullable<_RegisterVoterCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RegisterVoterCfg['execute']>[0]['input'];
 export type RegisterVoterOutputType = Awaited<ReturnType<_RegisterVoterCfg['execute']>>;
@@ -124,7 +118,6 @@ export const api = {
   listElections,
   listVoters,
   me,
-  publicSummary,
   registerVoter,
   saveCandidate,
   saveElection,

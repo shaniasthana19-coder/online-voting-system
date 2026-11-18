@@ -4,7 +4,6 @@ import { loginWithRedirect } from 'zitejs/auth';
 import { SessionProvider, useSession } from './lib/session';
 import Layout from './components/Layout';
 import { Loading, Empty } from './components/ui-bits';
-import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
 import VoterDashboard from './pages/voter/VoterDashboard';
@@ -57,8 +56,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Layout area="public" />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Login />} />
+            <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="/app" element={<SignInGate><AfterLogin /></SignInGate>} />
             <Route path="/register" element={<SignInGate><Register /></SignInGate>} />
           </Route>
