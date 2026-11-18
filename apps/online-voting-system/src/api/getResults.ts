@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, isAdmin } from '../server/auth';
+import { fail, getProfile, isAdmin } from '../server/auth';
 
 export default createEndpoint({
   description: 'Vote counts per candidate for an election (zero-vote candidates included)',
@@ -17,7 +17,11 @@ export default createEndpoint({
   execute: async ({ input, context }) => {
     const e = await zite.elections.findOne({ id: input.id });
     if (!e) fail('Election not found.');
-    if (e.status === 'Draft' && !(await isAdmin(context.user))) fail('Results are not available yet.');
+    if (!(await isAdmin(context.user))) {
+      const profile = await getProfile(context.user);
+      if (profile?.approvalStatus !== 'Approved') fail('Only approved voters can view results.');
+      if (e.status === 'Draft') fail('Results are not available yet.');
+    }
     // LEFT JOIN so candidates with zero votes still appear.
     const { rows } = await zite.sql({
       query: `SELECT c.id, c."name", c."photoUrl", COUNT(cv."votesId") AS votes
