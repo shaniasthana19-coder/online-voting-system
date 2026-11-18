@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { registerVoter } from 'zitejs/api';
 import { useAuth } from 'zitejs/auth';
 import { errMsg, useSession } from '../lib/session';
@@ -11,14 +12,17 @@ import { ErrorBox, Loading } from '../components/ui-bits';
 
 const schema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name (at least 2 characters).').max(100),
-  studentId: z.string().trim().regex(/^[A-Za-z0-9-]{3,20}$/, 'Student ID must be 3–20 letters, numbers or dashes.'),
+  studentId: z.string().trim().regex(/^[A-Za-z0-9-]{3,20}$/, 'Roll no must be 3–20 letters, numbers or dashes.'),
+  department: z.string().trim().min(2, 'Enter your department.').max(60),
+  section: z.string().trim().regex(/^[A-Za-z0-9]{1,5}$/, 'Section must be 1–5 letters or numbers.'),
+  semester: z.string().regex(/^[1-8]$/, 'Select your semester.'),
 });
 
 export default function Register() {
   const { data, refresh } = useSession();
   const { user } = useAuth();
   const nav = useNavigate();
-  const [form, setForm] = useState({ fullName: user?.name ?? '', studentId: '' });
+  const [form, setForm] = useState({ fullName: user?.name ?? '', studentId: '', department: '', section: '', semester: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,9 +55,25 @@ export default function Register() {
         <Field id="fullName" label="Full name" error={errors.fullName}>
           <Input id="fullName" value={form.fullName} aria-invalid={!!errors.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
         </Field>
-        <Field id="studentId" label="Student ID" error={errors.studentId}>
+        <Field id="studentId" label="Roll no" error={errors.studentId}>
           <Input id="studentId" placeholder="e.g. CS2024-017" value={form.studentId} aria-invalid={!!errors.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} />
         </Field>
+        <Field id="department" label="Department" error={errors.department}>
+          <Input id="department" placeholder="e.g. Computer Science" value={form.department} aria-invalid={!!errors.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field id="section" label="Section" error={errors.section}>
+            <Input id="section" placeholder="e.g. A" value={form.section} aria-invalid={!!errors.section} onChange={(e) => setForm({ ...form, section: e.target.value })} />
+          </Field>
+          <Field id="semester" label="Semester" error={errors.semester}>
+            <Select value={form.semester} onValueChange={(v) => setForm({ ...form, semester: v })}>
+              <SelectTrigger id="semester" aria-invalid={!!errors.semester}><SelectValue placeholder="Select" /></SelectTrigger>
+              <SelectContent>
+                {['1', '2', '3', '4', '5', '6', '7', '8'].map((s) => <SelectItem key={s} value={s}>Semester {s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
         <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Registering…' : 'Register as voter'}</Button>
       </form>
     </div>

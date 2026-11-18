@@ -119,6 +119,9 @@ export type VoterProfilesRecordType = {
   reviewedBy?: string;
   /** Links to votes ("Votes"). "Votes" */
   votes?: string | string[];
+  department?: string;
+  section?: string;
+  semester?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | string;
 };
 
 /** What you may write when creating or updating a record in the "Voter Profiles" table. */
@@ -131,6 +134,9 @@ export type VoterProfilesRecordInput = {
   reviewedAt: string | Date | null;
   reviewedBy: string | null;
   votes: string | string[] | null;
+  department: string | null;
+  section: string | null;
+  semester: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | string | null;
 };
 
 /** A record in the "Elections" table, as it is read back. */

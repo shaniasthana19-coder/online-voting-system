@@ -54,7 +54,7 @@
           "id": "f1HsPw4GdMQ",
           "sdkName": "studentId",
           "definition": {
-            "name": "Student ID",
+            "name": "Roll No",
             "type": "single_line_text",
             "template": {}
           }
@@ -134,6 +134,77 @@
               "isInverse": true,
               "allowMultiple": true,
               "inverseFieldId": "f8kwii6nVPh"
+            }
+          }
+        },
+        {
+          "id": "fhJQdKvJRWP",
+          "sdkName": "department",
+          "definition": {
+            "name": "Department",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3UJQY9QyrX",
+          "sdkName": "section",
+          "definition": {
+            "name": "Section",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fc33jj1EXTi",
+          "sdkName": "semester",
+          "definition": {
+            "name": "Semester",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "a2Xf",
+                  "label": "1",
+                  "color": "purple"
+                },
+                {
+                  "value": "4JZR",
+                  "label": "2",
+                  "color": "orange"
+                },
+                {
+                  "value": "x61v",
+                  "label": "3",
+                  "color": "blue"
+                },
+                {
+                  "value": "3qed",
+                  "label": "4",
+                  "color": "gray"
+                },
+                {
+                  "value": "vdb5",
+                  "label": "5",
+                  "color": "red"
+                },
+                {
+                  "value": "cM4e",
+                  "label": "6",
+                  "color": "yellow"
+                },
+                {
+                  "value": "qDJm",
+                  "label": "7",
+                  "color": "green"
+                },
+                {
+                  "value": "bs9H",
+                  "label": "8",
+                  "color": "pink"
+                }
+              ],
+              "disableColors": false
             }
           }
         }
