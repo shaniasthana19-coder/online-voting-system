@@ -26,7 +26,7 @@ export default function Home() {
           ) : (
             <>
               <Button size="lg" variant="secondary" onClick={() => loginWithRedirect({ redirectUrl: '/register' })}>Register</Button>
-              <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground" onClick={() => loginWithRedirect({ redirectUrl: '/app' })}>Login</Button>
+              <Button asChild size="lg" variant="outline" className="border-white/40 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"><Link to="/login">Login</Link></Button>
             </>
           )}
         </div>

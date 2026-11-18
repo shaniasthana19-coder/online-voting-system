@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import { Loading, Empty } from './components/ui-bits';
 import Home from './pages/Home';
 import Register from './pages/Register';
+import Login from './pages/Login';
 import VoterDashboard from './pages/voter/VoterDashboard';
 import Elections from './pages/voter/Elections';
 import ElectionDetail from './pages/voter/ElectionDetail';
@@ -57,6 +58,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout area="public" />}>
             <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
             <Route path="/app" element={<SignInGate><AfterLogin /></SignInGate>} />
             <Route path="/register" element={<SignInGate><Register /></SignInGate>} />
           </Route>
