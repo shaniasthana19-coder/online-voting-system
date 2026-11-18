@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { requireAdmin } from '../server/auth';
+import { syncSchedules } from '../server/schedule';
 
 export default createEndpoint({
   description: 'Admin dashboard totals and recent elections',
@@ -13,6 +14,7 @@ export default createEndpoint({
     recent: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), voteCount: z.number(), candidateCount: z.number() })),
   }),
   execute: async ({ context }) => {
+    await syncSchedules();
     await requireAdmin(context.user);
     const { rows } = await zite.sql({
       query: `SELECT

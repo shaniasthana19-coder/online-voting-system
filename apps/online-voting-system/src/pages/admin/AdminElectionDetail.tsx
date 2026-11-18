@@ -14,6 +14,7 @@ import { errMsg } from '../../lib/session';
 import { Avatar, Empty, ErrorBox, Loading, PageHeader } from '../../components/ui-bits';
 import StatusBadge from '../../components/StatusBadge';
 import ElectionDialog from './ElectionDialog';
+import { Countdown, Timeline } from '../../components/ElectionTimeline';
 import CandidateDialog from './CandidateDialog';
 
 type C = GetElectionOutputType['candidates'][0];
@@ -56,6 +57,7 @@ export default function AdminElectionDetail() {
         {draft && <Button variant="ghost" className="text-destructive" onClick={() => setConfirm({ title: 'Delete this election?', body: 'The election and its candidates will be removed.', done: 'Election deleted', run: async () => { await deleteElection({ id }); nav('/admin/elections'); } })}><Trash2 className="h-4 w-4" /> Delete</Button>}
       </div>
 
+      <div className="mb-8 grid gap-4 md:grid-cols-2"><Timeline e={election} /><Countdown e={election} onDone={load} /></div>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-semibold">Candidates ({candidates.length})</h2>
         {draft && <Button size="sm" onClick={() => setCand(null)}><Plus className="h-4 w-4" /> Add candidate</Button>}

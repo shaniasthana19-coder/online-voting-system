@@ -11,6 +11,7 @@ import { castVote, getElection, GetElectionOutputType } from 'zitejs/api';
 import { errMsg, useSession } from '../../lib/session';
 import { Avatar, Empty, ErrorBox, Loading, PageHeader } from '../../components/ui-bits';
 import StatusBadge from '../../components/StatusBadge';
+import { Countdown, Timeline } from '../../components/ElectionTimeline';
 
 export default function ElectionDetail() {
   const { id = '' } = useParams();
@@ -22,7 +23,8 @@ export default function ElectionDetail() {
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { getElection({ id }).then(setData).catch((e) => setError(errMsg(e))); }, [id]);
+  const load = () => getElection({ id }).then(setData).catch((e) => setError(errMsg(e)));
+  useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (error && !data) return <ErrorBox message={error} />;
   if (!data) return <Loading />;
 
@@ -45,6 +47,7 @@ export default function ElectionDetail() {
       <PageHeader title={data.election.title} subtitle={data.election.description}
         action={<div className="flex items-center gap-2"><StatusBadge status={data.election.status} /><Button asChild variant="outline" size="sm"><Link to="results">Results</Link></Button></div>} />
       {error && <div className="mb-4"><ErrorBox message={error} /></div>}
+      <div className="mb-6 grid gap-4 md:grid-cols-2"><Timeline e={data.election} /><Countdown e={data.election} onDone={load} /></div>
       <Notice data={data} approved={approved} status={session?.profile?.approvalStatus ?? ''} />
       {!data.candidates.length ? <Empty title="No candidates yet" /> : (
         <div role={canVote ? 'radiogroup' : undefined} aria-label="Candidates" className="grid gap-4 md:grid-cols-2">

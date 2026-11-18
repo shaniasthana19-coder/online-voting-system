@@ -350,6 +350,34 @@
               "inverseFieldId": "fqxgem3RFud"
             }
           }
+        },
+        {
+          "id": "ffCsZhb3zjS",
+          "sdkName": "votingStartsAt",
+          "definition": {
+            "name": "Voting Starts At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f1ey6GHpsZm",
+          "sdkName": "votingEndsAt",
+          "definition": {
+            "name": "Voting Ends At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
         }
       ]
     },

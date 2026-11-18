@@ -158,6 +158,10 @@ export type ElectionsRecordType = {
   candidates?: string | string[];
   /** Links to votes ("Votes"). "Votes" */
   votes?: string | string[];
+  /** "Voting Starts At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  votingStartsAt?: string;
+  /** "Voting Ends At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  votingEndsAt?: string;
 };
 
 /** What you may write when creating or updating a record in the "Elections" table. */
@@ -170,6 +174,8 @@ export type ElectionsRecordInput = {
   declaredAt: string | Date | null;
   candidates: string | string[] | null;
   votes: string | string[] | null;
+  votingStartsAt: string | Date | null;
+  votingEndsAt: string | Date | null;
 };
 
 /** A record in the "Candidates" table, as it is read back. */

@@ -13,7 +13,7 @@ const info: Record<string, { icon: typeof Clock; text: string }> = {
 export default function VoterDashboard() {
   const { data } = useSession();
   const p = data!.profile!;
-  const { items, error } = useElections();
+  const { items, error, reload } = useElections();
   const s = info[p.approvalStatus] ?? info.Pending;
   return (
     <div>
@@ -26,7 +26,7 @@ export default function VoterDashboard() {
         </div>
       </div>
       <h2 className="mb-4 text-lg font-semibold">Elections</h2>
-      <ElectionList items={items} error={error} canVote={p.approvalStatus === 'Approved'} />
+      <ElectionList items={items} error={error} reload={reload} canVote={p.approvalStatus === 'Approved'} />
     </div>
   );
 }
