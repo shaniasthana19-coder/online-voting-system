@@ -2,5 +2,11 @@
   "project": {
     "name": "Online Voting System",
     "basePublicIdentifier": "226375ed8f5edfca"
+  },
+  "integrations": {
+    "github": {
+      "type": "github",
+      "connectionId": "svc_585797"
+    }
   }
 }
