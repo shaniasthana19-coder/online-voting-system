@@ -10,6 +10,8 @@ import { errMsg } from '../../lib/session';
 import { Field } from '../Register';
 import { ErrorBox } from '../../components/ui-bits';
 
+const toDate = (v?: string | null) => { const d = v ? new Date(v) : undefined; return d && !isNaN(d.getTime()) ? d : undefined; };
+
 type E = { id: string; title: string; description: string; status: string; startsAt: string | null; endsAt: string | null };
 
 export default function ElectionDialog({ election, open, onClose, onSaved }: { election: E | null; open: boolean; onClose: () => void; onSaved: (id: string) => void }) {
@@ -20,7 +22,7 @@ export default function ElectionDialog({ election, open, onClose, onSaved }: { e
   const [error, setError] = useState('');
   const [fieldError, setFieldError] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) { setTitle(election?.title ?? ''); setDescription(election?.description ?? ''); setStartsAt(election?.startsAt ? new Date(election.startsAt) : undefined); setEndsAt(election?.endsAt ? new Date(election.endsAt) : undefined); setError(''); setFieldError(''); } }, [open, election]);
+  useEffect(() => { if (open) { setTitle(election?.title ?? ''); setDescription(election?.description ?? ''); setStartsAt(toDate(election?.startsAt)); setEndsAt(toDate(election?.endsAt)); setError(''); setFieldError(''); } }, [open, election]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -43,8 +45,8 @@ export default function ElectionDialog({ election, open, onClose, onSaved }: { e
           <Field id="e-title" label="Title" error={fieldError}><Input id="e-title" maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="CSE Year 2 – Class Representative" /></Field>
           <Field id="e-desc" label="Description"><Textarea id="e-desc" maxLength={1000} rows={4} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="e-start" label="Voting starts (optional)"><DateTimePicker value={startsAt} onChange={setStartsAt} disabled={!!election && election.status !== 'Draft'} /></Field>
-            <Field id="e-end" label="Voting ends (optional)"><DateTimePicker value={endsAt} onChange={setEndsAt} /></Field>
+            <Field id="e-start" label="Voting starts (optional)"><DateTimePicker value={startsAt} onChange={(d) => setStartsAt(d && !isNaN(d.getTime()) ? d : undefined)} disabled={!!election && election.status !== 'Draft'} /></Field>
+            <Field id="e-end" label="Voting ends (optional)"><DateTimePicker value={endsAt} onChange={(d) => setEndsAt(d && !isNaN(d.getTime()) ? d : undefined)} /></Field>
           </div>
           <p className="text-xs text-muted-foreground">Voting opens and closes automatically at these times. You can still start or stop it by hand.</p>
           <DialogFooter>

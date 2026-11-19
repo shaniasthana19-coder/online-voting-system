@@ -59,7 +59,7 @@ export function Countdown({ e, onDone, compact }: { e: Sched; onDone?: () => voi
   );
 }
 
-const fmt = (d: string | null) => (d ? format(new Date(d), 'd MMM yyyy, h:mm a') : null);
+const fmt = (d: string | null) => { const x = d ? new Date(d) : null; return x && !isNaN(x.getTime()) ? format(x, 'd MMM yyyy, h:mm a') : null; };
 
 export function Timeline({ e }: { e: Sched & { startedAt: string | null; closedAt: string | null; declaredAt: string | null } }) {
   const order = ['Draft', 'Active', 'Closed', 'Declared'];
