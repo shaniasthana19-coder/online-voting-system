@@ -4,7 +4,7 @@ import { SessionProvider, useSession } from './lib/session';
 import Layout from './components/Layout';
 import { Loading, Empty } from './components/ui-bits';
 import Register from './pages/Register';
-import Login from './pages/Login';
+import Login, { LoginForm } from './pages/Login';
 import VoterDashboard from './pages/voter/VoterDashboard';
 import Elections from './pages/voter/Elections';
 import ElectionDetail from './pages/voter/ElectionDetail';
@@ -54,6 +54,8 @@ export default function App() {
           <Route element={<Layout area="public" />}>
             <Route path="/" element={<Login />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
+            <Route path="/login/voter" element={<LoginForm role="Voter" />} />
+            <Route path="/login/admin" element={<LoginForm role="Admin" />} />
             <Route path="/app" element={<SignInGate><AfterLogin /></SignInGate>} />
             <Route path="/register" element={<Register />} />
           </Route>
