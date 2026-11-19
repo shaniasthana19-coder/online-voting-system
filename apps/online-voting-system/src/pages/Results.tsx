@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Trophy } from 'lucide-react';
-import { getResults, GetResultsOutputType } from 'zitejs/api';
+import { getResults, GetResultsOutputType } from '../lib/api';
 import { errMsg } from '../lib/session';
 import { Avatar, Empty, ErrorBox, Loading, PageHeader } from '../components/ui-bits';
 import StatusBadge from '../components/StatusBadge';

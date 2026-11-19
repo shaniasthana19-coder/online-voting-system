@@ -5,7 +5,7 @@ import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Textarea } from '@project/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
-import { saveCandidate, GetElectionOutputType } from 'zitejs/api';
+import { saveCandidate, GetElectionOutputType } from '../../lib/api';
 import { errMsg } from '../../lib/session';
 import { Field } from '../Register';
 import { Avatar, ErrorBox } from '../../components/ui-bits';

@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, one, requireAdmin } from '../server/auth';
+import { fail, one, requireAdmin, requireUser } from '../server/auth';
 
 export default createEndpoint({
   description: 'Admin: remove a candidate from a draft election',
-  authenticated: true,
-  inputSchema: z.object({ id: z.string() }),
+  inputSchema: z.object({ token: z.string(), id: z.string() }),
   outputSchema: z.object({ ok: z.boolean() }),
-  execute: async ({ input, context }) => {
-    await requireAdmin(context.user);
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
+    await requireAdmin(user);
     const c = await zite.candidates.findOne({ id: input.id });
     if (!c) fail('Candidate not found.');
     const e = await zite.elections.findOne({ id: one(c.election) });

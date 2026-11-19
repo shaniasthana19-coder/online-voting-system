@@ -97,12 +97,14 @@ export type AdminsRecordType = {
   /** Primary field. "Email" */
   email?: string;
   name?: string;
+  passwordHash?: string;
 };
 
 /** What you may write when creating or updating a record in the "Admins" table. */
 export type AdminsRecordInput = {
   email: string | null;
   name: string | null;
+  passwordHash: string | null;
 };
 
 /** A record in the "Voter Profiles" table, as it is read back. */
@@ -122,6 +124,7 @@ export type VoterProfilesRecordType = {
   department?: string;
   section?: string;
   semester?: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | string;
+  passwordHash?: string;
 };
 
 /** What you may write when creating or updating a record in the "Voter Profiles" table. */
@@ -137,6 +140,7 @@ export type VoterProfilesRecordInput = {
   department: string | null;
   section: string | null;
   semester: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | string | null;
+  passwordHash: string | null;
 };
 
 /** A record in the "Elections" table, as it is read back. */
@@ -225,6 +229,25 @@ export type VotesRecordInput = {
   candidate: string | string[] | null;
 };
 
+/** A record in the "Sessions" table, as it is read back. */
+export type SessionsRecordType = {
+  id: string;
+  /** Primary field. "Token Hash" */
+  tokenHash?: string;
+  role?: "Admin" | "Voter" | string;
+  accountId?: string;
+  /** "Expires At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  expiresAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Sessions" table. */
+export type SessionsRecordInput = {
+  tokenHash: string | null;
+  role: "Admin" | "Voter" | string | null;
+  accountId: string | null;
+  expiresAt: string | Date | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -240,6 +263,7 @@ export const zite = {
   elections: createTableClient<ElectionsRecordType, ElectionsRecordInput>('Elections'), // "Elections"
   candidates: createTableClient<CandidatesRecordType, CandidatesRecordInput>('Candidates'), // "Candidates"
   votes: createTableClient<VotesRecordType, VotesRecordInput>('Votes'), // "Votes"
+  sessions: createTableClient<SessionsRecordType, SessionsRecordInput>('Sessions'), // "Sessions"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

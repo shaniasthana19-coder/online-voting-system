@@ -1,12 +1,11 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getProfile, isAdmin } from '../server/auth';
+import { fail, getProfile, isAdmin, requireUser } from '../server/auth';
 
 export default createEndpoint({
   description: 'Vote counts per candidate for an election (zero-vote candidates included)',
-  authenticated: true,
-  inputSchema: z.object({ id: z.string() }),
+  inputSchema: z.object({ token: z.string(), id: z.string() }),
   outputSchema: z.object({
     election: z.object({ id: z.string(), title: z.string(), status: z.string(), declaredAt: z.string().nullable() }),
     totalVotes: z.number(),
@@ -14,11 +13,12 @@ export default createEndpoint({
     winnerIds: z.array(z.string()),
     results: z.array(z.object({ id: z.string(), name: z.string(), photoUrl: z.string(), votes: z.number(), percent: z.number() })),
   }),
-  execute: async ({ input, context }) => {
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
     const e = await zite.elections.findOne({ id: input.id });
     if (!e) fail('Election not found.');
-    if (!(await isAdmin(context.user))) {
-      const profile = await getProfile(context.user);
+    if (!(await isAdmin(user))) {
+      const profile = await getProfile(user);
       if (profile?.approvalStatus !== 'Approved') fail('Only approved voters can view results.');
       if (e.status === 'Draft') fail('Results are not available yet.');
     }

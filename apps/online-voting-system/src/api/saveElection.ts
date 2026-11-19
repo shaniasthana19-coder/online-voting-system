@@ -1,16 +1,16 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, requireAdmin } from '../server/auth';
+import { fail, requireAdmin, requireUser } from '../server/auth';
 
 export default createEndpoint({
   description: 'Admin: create an election or edit its title and description',
-  authenticated: true,
-  inputSchema: z.object({ id: z.string().optional(), title: z.string(), description: z.string(),
+  inputSchema: z.object({ token: z.string(), id: z.string().optional(), title: z.string(), description: z.string(),
     startsAt: z.string().nullable().optional(), endsAt: z.string().nullable().optional() }),
   outputSchema: z.object({ id: z.string() }),
-  execute: async ({ input, context }) => {
-    await requireAdmin(context.user);
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
+    await requireAdmin(user);
     const title = input.title.trim();
     const description = input.description.trim();
     if (title.length < 3 || title.length > 150) fail('Title must be 3–150 characters.');

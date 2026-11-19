@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@project/components/ui/table';
-import { listElections, ListElectionsOutputType } from 'zitejs/api';
+import { listElections, ListElectionsOutputType } from '../../lib/api';
 import { errMsg } from '../../lib/session';
 import { Empty, ErrorBox, Loading, PageHeader } from '../../components/ui-bits';
 import StatusBadge from '../../components/StatusBadge';

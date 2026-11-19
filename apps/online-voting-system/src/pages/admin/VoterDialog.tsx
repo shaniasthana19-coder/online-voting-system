@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
-import { saveVoter, ListVotersOutputType } from 'zitejs/api';
+import { saveVoter, ListVotersOutputType } from '../../lib/api';
 import { errMsg } from '../../lib/session';
 import { Field } from '../Register';
 import { ErrorBox } from '../../components/ui-bits';

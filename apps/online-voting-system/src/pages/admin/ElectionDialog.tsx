@@ -4,7 +4,7 @@ import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
 import { Textarea } from '@project/components/ui/textarea';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@project/components/ui/dialog';
-import { saveElection } from 'zitejs/api';
+import { saveElection } from '../../lib/api';
 import { DateTimePicker } from '@project/components/ui/date-picker';
 import { errMsg } from '../../lib/session';
 import { Field } from '../Register';

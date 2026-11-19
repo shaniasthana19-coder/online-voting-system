@@ -10,7 +10,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@project/components/ui/alert-dialog';
-import { deleteVoter, listVoters, ListVotersOutputType, setVoterApproval } from 'zitejs/api';
+import { deleteVoter, listVoters, ListVotersOutputType, setVoterApproval } from '../../lib/api';
 import { errMsg } from '../../lib/session';
 import { Empty, ErrorBox, Loading, PageHeader } from '../../components/ui-bits';
 import StatusBadge from '../../components/StatusBadge';

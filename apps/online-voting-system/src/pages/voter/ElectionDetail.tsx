@@ -7,7 +7,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@project/components/ui/alert-dialog';
-import { castVote, getElection, GetElectionOutputType } from 'zitejs/api';
+import { castVote, getElection, GetElectionOutputType } from '../../lib/api';
 import { errMsg, useSession } from '../../lib/session';
 import { Avatar, Empty, ErrorBox, Loading, PageHeader } from '../../components/ui-bits';
 import StatusBadge from '../../components/StatusBadge';

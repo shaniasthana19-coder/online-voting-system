@@ -1,6 +1,5 @@
-import { ReactNode, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { loginWithRedirect } from 'zitejs/auth';
+import { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/session';
 import Layout from './components/Layout';
 import { Loading, Empty } from './components/ui-bits';
@@ -18,11 +17,8 @@ import AdminElectionDetail from './pages/admin/AdminElectionDetail';
 
 function SignInGate({ children }: { children: ReactNode }) {
   const { loading, signedIn } = useSession();
-  const loc = useLocation();
-  useEffect(() => {
-    if (!loading && !signedIn) loginWithRedirect({ redirectUrl: loc.pathname });
-  }, [loading, signedIn, loc.pathname]);
-  if (loading || !signedIn) return <Loading />;
+  if (loading) return <Loading />;
+  if (!signedIn) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
@@ -59,7 +55,7 @@ export default function App() {
             <Route path="/" element={<Login />} />
             <Route path="/login" element={<Navigate to="/" replace />} />
             <Route path="/app" element={<SignInGate><AfterLogin /></SignInGate>} />
-            <Route path="/register" element={<SignInGate><Register /></SignInGate>} />
+            <Route path="/register" element={<Register />} />
           </Route>
           <Route element={<Layout area="voter" />}>
             <Route path="/voter" element={voter(<VoterDashboard />)} />

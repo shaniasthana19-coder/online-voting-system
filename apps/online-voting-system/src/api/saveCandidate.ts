@@ -1,18 +1,18 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, one, requireAdmin } from '../server/auth';
+import { fail, one, requireAdmin, requireUser } from '../server/auth';
 
 export default createEndpoint({
   description: 'Admin: add or edit a candidate in a draft election',
-  authenticated: true,
-  inputSchema: z.object({
+  inputSchema: z.object({ token: z.string(),
     id: z.string().optional(), electionId: z.string(), name: z.string(),
     studentId: z.string(), manifesto: z.string(), photoUrl: z.string().optional(),
   }),
   outputSchema: z.object({ id: z.string() }),
-  execute: async ({ input, context }) => {
-    await requireAdmin(context.user);
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
+    await requireAdmin(user);
     const name = input.name.trim();
     const studentId = input.studentId.trim().toUpperCase();
     const manifesto = input.manifesto.trim();

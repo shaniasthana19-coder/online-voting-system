@@ -1,17 +1,17 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, getProfile, one } from '../server/auth';
+import { fail, getProfile, one, requireUser } from '../server/auth';
 import { syncSchedules } from '../server/schedule';
 
 export default createEndpoint({
   description: 'Casts the signed-in approved voter’s single vote in an active election',
-  authenticated: true,
-  inputSchema: z.object({ electionId: z.string(), candidateId: z.string() }),
+  inputSchema: z.object({ token: z.string(), electionId: z.string(), candidateId: z.string() }),
   outputSchema: z.object({ candidateName: z.string(), electionTitle: z.string() }),
-  execute: async ({ input, context }) => {
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
     await syncSchedules();
-    const profile = await getProfile(context.user);
+    const profile = await getProfile(user);
     if (!profile) fail('Register as a voter first.');
     if (profile.approvalStatus !== 'Approved') fail('Only approved voters can vote.');
     const election = await zite.elections.findOne({ id: input.electionId });

@@ -1,21 +1,21 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { requireAdmin } from '../server/auth';
+import { requireAdmin, requireUser } from '../server/auth';
 import { syncSchedules } from '../server/schedule';
 
 export default createEndpoint({
   description: 'Admin dashboard totals and recent elections',
-  authenticated: true,
-  inputSchema: z.object({}),
+  inputSchema: z.object({ token: z.string() }),
   outputSchema: z.object({
     totalVoters: z.number(), pendingVoters: z.number(), approvedVoters: z.number(),
     totalElections: z.number(), activeElections: z.number(), totalCandidates: z.number(), totalVotes: z.number(),
     recent: z.array(z.object({ id: z.string(), title: z.string(), status: z.string(), voteCount: z.number(), candidateCount: z.number() })),
   }),
-  execute: async ({ context }) => {
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
     await syncSchedules();
-    await requireAdmin(context.user);
+    await requireAdmin(user);
     const { rows } = await zite.sql({
       query: `SELECT
         (SELECT COUNT(*) FROM "VoterProfiles") AS "totalVoters",

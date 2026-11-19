@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
-import { listElections, ListElectionsOutputType } from 'zitejs/api';
+import { listElections, ListElectionsOutputType } from '../lib/api';
 import { errMsg } from '../lib/session';
 import StatusBadge from './StatusBadge';
 import { Countdown, PhaseLine } from './ElectionTimeline';

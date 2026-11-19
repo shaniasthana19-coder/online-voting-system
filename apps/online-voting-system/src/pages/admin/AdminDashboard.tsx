@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { adminDashboard, AdminDashboardOutputType } from 'zitejs/api';
+import { adminDashboard, AdminDashboardOutputType } from '../../lib/api';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@project/components/ui/table';
 import { errMsg } from '../../lib/session';
 import { Empty, ErrorBox, PageHeader } from '../../components/ui-bits';

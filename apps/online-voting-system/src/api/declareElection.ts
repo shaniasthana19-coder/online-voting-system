@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, requireAdmin } from '../server/auth';
+import { fail, requireAdmin, requireUser } from '../server/auth';
 
 export default createEndpoint({
   description: 'Admin: declare final results for a closed election',
-  authenticated: true,
-  inputSchema: z.object({ id: z.string() }),
+  inputSchema: z.object({ token: z.string(), id: z.string() }),
   outputSchema: z.object({ status: z.string() }),
-  execute: async ({ input, context }) => {
-    await requireAdmin(context.user);
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
+    await requireAdmin(user);
     const e = await zite.elections.findOne({ id: input.id });
     if (!e) fail('Election not found.');
     if (e.status === 'Declared') fail('Results are already declared.');

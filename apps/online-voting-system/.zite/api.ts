@@ -12,6 +12,8 @@ import type { default as _GetElectionEp } from '../src/api/getElection';
 import type { default as _GetResultsEp } from '../src/api/getResults';
 import type { default as _ListElectionsEp } from '../src/api/listElections';
 import type { default as _ListVotersEp } from '../src/api/listVoters';
+import type { default as _LoginEp } from '../src/api/login';
+import type { default as _LogoutEp } from '../src/api/logout';
 import type { default as _MeEp } from '../src/api/me';
 import type { default as _RegisterVoterEp } from '../src/api/registerVoter';
 import type { default as _SaveCandidateEp } from '../src/api/saveCandidate';
@@ -70,6 +72,16 @@ export type ListVotersInputType = NonNullable<_ListVotersCfg['inputSchema']> ext
 export type ListVotersOutputType = Awaited<ReturnType<_ListVotersCfg['execute']>>;
 export const listVoters = createCaller<ListVotersInputType, ListVotersOutputType>('listVoters');
 
+type _LoginCfg = typeof _LoginEp;
+export type LoginInputType = NonNullable<_LoginCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LoginCfg['execute']>[0]['input'];
+export type LoginOutputType = Awaited<ReturnType<_LoginCfg['execute']>>;
+export const login = createCaller<LoginInputType, LoginOutputType>('login');
+
+type _LogoutCfg = typeof _LogoutEp;
+export type LogoutInputType = NonNullable<_LogoutCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LogoutCfg['execute']>[0]['input'];
+export type LogoutOutputType = Awaited<ReturnType<_LogoutCfg['execute']>>;
+export const logout = createCaller<LogoutInputType, LogoutOutputType>('logout');
+
 type _MeCfg = typeof _MeEp;
 export type MeInputType = NonNullable<_MeCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_MeCfg['execute']>[0]['input'];
 export type MeOutputType = Awaited<ReturnType<_MeCfg['execute']>>;
@@ -117,6 +129,8 @@ export const api = {
   getResults,
   listElections,
   listVoters,
+  login,
+  logout,
   me,
   registerVoter,
   saveCandidate,

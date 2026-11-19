@@ -1,14 +1,13 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { requireAdmin } from '../server/auth';
+import { requireAdmin, requireUser } from '../server/auth';
 
 const SORTS: Record<string, string> = { name: '"fullName"', studentId: '"studentId"', newest: 'created_at' };
 
 export default createEndpoint({
   description: 'Admin: search, filter and paginate voters (no vote choices included)',
-  authenticated: true,
-  inputSchema: z.object({
+  inputSchema: z.object({ token: z.string(),
     search: z.string().optional(),
     status: z.enum(['All', 'Pending', 'Approved', 'Rejected']).optional(),
     page: z.number().optional(),
@@ -22,8 +21,9 @@ export default createEndpoint({
       approvalStatus: z.string(), linked: z.boolean(), hasVoted: z.boolean(), reviewedBy: z.string(),
     })),
   }),
-  execute: async ({ input, context }) => {
-    await requireAdmin(context.user);
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
+    await requireAdmin(user);
     const page = Math.max(1, Math.floor(input.page ?? 1));
     const pageSize = Math.min(50, Math.max(5, Math.floor(input.pageSize ?? 10)));
     const order = SORTS[input.sort ?? 'newest'] ?? 'created_at'; // allowlisted sort column

@@ -23,6 +23,15 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "fvKHhPU67kP",
+          "sdkName": "passwordHash",
+          "definition": {
+            "name": "Password Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -206,6 +215,15 @@
               ],
               "disableColors": false
             }
+          }
+        },
+        {
+          "id": "favtjMRiXqZ",
+          "sdkName": "passwordHash",
+          "definition": {
+            "name": "Password Hash",
+            "type": "single_line_text",
+            "template": {}
           }
         }
       ]
@@ -516,6 +534,69 @@
           "definition": {
             "name": "Created At",
             "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "thDgUrFKGiZ",
+      "sdkName": "sessions",
+      "name": "Sessions",
+      "primaryFieldId": "fgQkoxKVw86",
+      "fields": [
+        {
+          "id": "fgQkoxKVw86",
+          "sdkName": "tokenHash",
+          "definition": {
+            "name": "Token Hash",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frXTZg1kcWK",
+          "sdkName": "role",
+          "definition": {
+            "name": "Role",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "kDm7",
+                  "label": "Admin",
+                  "color": "purple"
+                },
+                {
+                  "value": "tSDb",
+                  "label": "Voter",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f3ALuyukF23",
+          "sdkName": "accountId",
+          "definition": {
+            "name": "Account Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fiQghDaWoQ5",
+          "sdkName": "expiresAt",
+          "definition": {
+            "name": "Expires At",
+            "type": "datetime",
             "template": {
               "timezone": "",
               "dateFormat": "local",

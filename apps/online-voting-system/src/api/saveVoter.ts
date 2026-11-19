@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { fail, requireAdmin } from '../server/auth';
+import { fail, requireAdmin, requireUser } from '../server/auth';
 
 export default createEndpoint({
   description: 'Admin: create a voter record or update basic voter info',
-  authenticated: true,
-  inputSchema: z.object({ id: z.string().optional(), fullName: z.string(), email: z.string(), studentId: z.string() }),
+  inputSchema: z.object({ token: z.string(), id: z.string().optional(), fullName: z.string(), email: z.string(), studentId: z.string() }),
   outputSchema: z.object({ id: z.string() }),
-  execute: async ({ input, context }) => {
-    await requireAdmin(context.user);
+  execute: async ({ input }) => {
+    const user = await requireUser(input.token);
+    await requireAdmin(user);
     const fullName = input.fullName.trim();
     const email = input.email.trim().toLowerCase();
     const studentId = input.studentId.trim().toUpperCase();
@@ -32,7 +32,7 @@ export default createEndpoint({
     }
     // Admin-created voters are approved; they link to an account when that email signs in and registers.
     const rec = await zite.voterProfiles.create({
-      record: { fullName, email, studentId, approvalStatus: 'Approved', reviewedBy: context.user.email, reviewedAt: new Date().toISOString() },
+      record: { fullName, email, studentId, approvalStatus: 'Approved', reviewedBy: user.email, reviewedAt: new Date().toISOString() },
     });
     return { id: rec.id };
   },

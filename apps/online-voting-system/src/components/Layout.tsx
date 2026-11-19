@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { logout } from 'zitejs/auth';
 import { Menu, Vote, X } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { cn } from '@project/components/lib/utils';
@@ -18,7 +17,7 @@ const adminLinks = [
 ];
 
 export default function Layout({ area }: { area: 'public' | 'voter' | 'admin' }) {
-  const { signedIn, data } = useSession();
+  const { signedIn, data, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const links = area === 'admin' ? adminLinks : area === 'voter' ? voterLinks : [];
   return (
@@ -35,7 +34,7 @@ export default function Layout({ area }: { area: 'public' | 'voter' | 'admin' })
             {signedIn && area === 'public' && data && (
               <NavItem to={data.isAdmin ? '/admin' : '/voter'} label="My dashboard" />
             )}
-            {signedIn && <Button variant="ghost" onClick={() => logout()}>Logout</Button>}
+            {signedIn && <Button variant="ghost" onClick={() => signOut()}>Logout</Button>}
           </nav>
           <Button variant="ghost" size="icon" className="ml-auto md:hidden" aria-label="Menu" onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}
@@ -44,7 +43,7 @@ export default function Layout({ area }: { area: 'public' | 'voter' | 'admin' })
         {open && (
           <nav className="flex flex-col gap-1 border-t px-4 py-3 md:hidden" onClick={() => setOpen(false)}>
             {links.map((l) => <NavItem key={l.to} {...l} />)}
-            {signedIn && <Button variant="ghost" className="justify-start" onClick={() => logout()}>Logout</Button>}
+            {signedIn && <Button variant="ghost" className="justify-start" onClick={() => signOut()}>Logout</Button>}
           </nav>
         )}
       </header>

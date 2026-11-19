@@ -1,30 +1,46 @@
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
-import { useAuth } from 'zitejs/auth';
-import { me, MeOutputType } from 'zitejs/api';
+import { me, MeOutputType, logout as apiLogout, getToken, setToken } from './api';
 
 type Session = {
   loading: boolean;
   signedIn: boolean;
   data: MeOutputType | null;
   refresh: () => Promise<void>;
+  signIn: (token: string) => Promise<MeOutputType | null>;
+  signOut: () => Promise<void>;
 };
 
-const Ctx = createContext<Session>({ loading: true, signedIn: false, data: null, refresh: async () => {} });
+const Ctx = createContext<Session>({
+  loading: true, signedIn: false, data: null,
+  refresh: async () => {}, signIn: async () => null, signOut: async () => {},
+});
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
   const [data, setData] = useState<MeOutputType | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(async () => {
-    if (!user) { setData(null); setLoading(false); return; }
-    try { setData(await me({})); } catch { setData(null); } finally { setLoading(false); }
-  }, [user]);
+  const load = useCallback(async () => {
+    if (!getToken()) { setData(null); setLoading(false); return null; }
+    try {
+      const r = await me({});
+      if (!r.signedIn) setToken(null);
+      setData(r.signedIn ? r : null);
+      return r.signedIn ? r : null;
+    } catch { setData(null); return null; } finally { setLoading(false); }
+  }, []);
 
-  useEffect(() => { if (!isLoading) refresh(); }, [isLoading, refresh]);
+  useEffect(() => { load(); }, [load]);
+
+  const refresh = useCallback(async () => { await load(); }, [load]);
+  const signIn = useCallback(async (token: string) => { setToken(token); return load(); }, [load]);
+  const signOut = useCallback(async () => {
+    try { await apiLogout({}); } catch { /* ignore */ }
+    setToken(null); setData(null);
+    window.location.href = '/';
+  }, []);
 
   return (
-    <Ctx.Provider value={{ loading: isLoading || loading, signedIn: !!user, data, refresh }}>
+    <Ctx.Provider value={{ loading, signedIn: !!data, data, refresh, signIn, signOut }}>
       {children}
     </Ctx.Provider>
   );

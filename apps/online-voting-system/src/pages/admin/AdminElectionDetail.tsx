@@ -9,7 +9,7 @@ import {
 } from '@project/components/ui/alert-dialog';
 import {
   declareElection, deleteCandidate, deleteElection, getElection, GetElectionOutputType, setElectionStatus,
-} from 'zitejs/api';
+} from '../../lib/api';
 import { errMsg } from '../../lib/session';
 import { Avatar, Empty, ErrorBox, Loading, PageHeader } from '../../components/ui-bits';
 import StatusBadge from '../../components/StatusBadge';
