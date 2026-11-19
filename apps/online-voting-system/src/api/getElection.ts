@@ -13,6 +13,7 @@ export default createEndpoint({
     candidates: z.array(z.object({ id: z.string(), name: z.string(), studentId: z.string(), manifesto: z.string(), photoUrl: z.string() })),
     hasVoted: z.boolean(),
     votedFor: z.string().nullable(),
+    votedForId: z.string().nullable(),
   }),
   execute: async ({ input }) => {
     const user = await requireUser(input.token);
@@ -26,15 +27,16 @@ export default createEndpoint({
       params: [input.id],
     });
     let votedFor: string | null = null;
+    let votedForId: string | null = null;
     let hasVoted = false;
     const profile = admin ? undefined : await getProfile(user);
     if (profile) {
       const v = await zite.sql({
-        query: `SELECT c."name" FROM "Votes" v LEFT JOIN "CandidatesVotes" cv ON cv."votesId" = v.id
+        query: `SELECT c.id, c."name" FROM "Votes" v LEFT JOIN "CandidatesVotes" cv ON cv."votesId" = v.id
           LEFT JOIN "Candidates" c ON c.id = cv."candidatesId" WHERE v."voteKey" = $1 LIMIT 1`,
         params: [`${input.id}:${profile.id}`],
       });
-      if (v.rows[0]) { hasVoted = true; votedFor = String(v.rows[0].name ?? ''); }
+      if (v.rows[0]) { hasVoted = true; votedFor = String(v.rows[0].name ?? ''); votedForId = v.rows[0].id ? String(v.rows[0].id) : null; }
     }
     return {
       election: { id: e.id, title: e.title ?? '', description: e.description ?? '', status: e.status ?? 'Draft',
@@ -43,7 +45,7 @@ export default createEndpoint({
         id: String(r.id), name: String(r.name ?? ''), studentId: String(r.studentId ?? ''),
         manifesto: String(r.manifesto ?? ''), photoUrl: String(r.photoUrl ?? ''),
       })),
-      hasVoted, votedFor,
+      hasVoted, votedFor, votedForId,
     };
   },
 });

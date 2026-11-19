@@ -55,10 +55,14 @@ export default function ElectionDetail() {
             <button key={c.id} type="button" disabled={!canVote} role={canVote ? 'radio' : undefined} aria-checked={selected === c.id}
               onClick={() => setSelected(c.id)}
               className={cn('flex gap-4 rounded-2xl border bg-card p-5 text-left transition', canVote && 'hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                selected === c.id && 'border-primary ring-2 ring-primary/30', !canVote && 'cursor-default')}>
+                selected === c.id && 'border-primary ring-2 ring-primary/30', data.votedForId === c.id && 'border-[hsl(var(--success))] ring-2 ring-[hsl(var(--success)/0.25)]', !canVote && 'cursor-default')}>
               <Avatar url={c.photoUrl} name={c.name} size={64} />
               <div className="min-w-0">
-                <p className="font-semibold">{c.name}</p>
+                <p className="flex items-center gap-1.5 font-semibold">
+                  {data.votedForId === c.id && <CheckCircle2 aria-label="Your vote" className="h-5 w-5 shrink-0 text-[hsl(var(--success))]" />}
+                  {c.name}
+                  {data.votedForId === c.id && <span className="text-xs font-medium text-[hsl(var(--success))]">Your vote</span>}
+                </p>
                 <p className="text-xs text-muted-foreground">{c.studentId}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{c.manifesto || 'No manifesto provided.'}</p>
               </div>
