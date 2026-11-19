@@ -61,7 +61,7 @@ export default function CandidateDialog({ electionId, candidate, open, onClose, 
             </Field>
           </div>
           <Field id="c-name" label="Name" error={errors.name}><Input id="c-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-          <Field id="c-sid" label="Student ID" error={errors.studentId}><Input id="c-sid" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} /></Field>
+          <Field id="c-sid" label="Roll number" error={errors.studentId}><Input id="c-sid" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} /></Field>
           <Field id="c-man" label="Short manifesto" error={errors.manifesto}><Textarea id="c-man" rows={4} maxLength={500} value={form.manifesto} onChange={(e) => setForm({ ...form, manifesto: e.target.value })} /></Field>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>

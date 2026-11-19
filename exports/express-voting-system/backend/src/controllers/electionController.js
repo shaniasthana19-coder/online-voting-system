@@ -11,7 +11,7 @@ async function findElection(id) {
 async function list(req, res) {
   const isAdmin = req.user.role === 'admin';
   const [rows] = await pool.query(
-    `SELECT e.id, e.title, e.description, e.status, e.started_at, e.closed_at, e.declared_at, e.created_at,
+    `SELECT e.id, e.title, e.description, e.status, e.start_date, e.end_date, e.started_at, e.closed_at, e.declared_at, e.created_at,
             u.full_name AS created_by_name,
             (SELECT COUNT(*) FROM candidates c WHERE c.election_id = e.id) AS candidate_count,
             (SELECT COUNT(*) FROM votes v WHERE v.election_id = e.id) AS vote_count,
@@ -29,18 +29,18 @@ async function getOne(req, res) {
 }
 
 async function create(req, res) {
-  const { title, description } = req.body;
-  const [r] = await pool.query('INSERT INTO elections (title, description, created_by) VALUES (?, ?, ?)',
-    [title, description || null, req.user.id]);
+  const { title, description, start_date, end_date } = req.body;
+  const [r] = await pool.query('INSERT INTO elections (title, description, start_date, end_date, created_by) VALUES (?, ?, ?, ?, ?)',
+    [title, description || null, start_date || null, end_date || null, req.user.id]);
   res.status(201).json({ success: true, message: 'Election created.', data: { id: r.insertId } });
 }
 
 async function update(req, res) {
   const e = await findElection(req.params.id);
   if (e.status === 'declared') throw new HttpError(409, 'A declared election cannot be changed.');
-  const { title, description } = req.body;
-  await pool.query('UPDATE elections SET title = COALESCE(?, title), description = COALESCE(?, description) WHERE id = ?',
-    [title ?? null, description ?? null, e.id]);
+  const { title, description, start_date, end_date } = req.body;
+  await pool.query('UPDATE elections SET title = COALESCE(?, title), description = COALESCE(?, description), start_date = ?, end_date = ? WHERE id = ?',
+    [title ?? null, description ?? null, start_date || null, end_date || null, e.id]);
   res.json({ success: true, message: 'Election updated.' });
 }
 

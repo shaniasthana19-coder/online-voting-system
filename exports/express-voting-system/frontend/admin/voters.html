@@ -12,12 +12,12 @@
   <div id="msg"></div>
   <form id="filters" class="row" style="margin-bottom:16px">
     <label for="search" class="sr" style="display:none">Search</label>
-    <input id="search" placeholder="Search name, student ID or email…" style="max-width:320px" aria-label="Search voters">
+    <input id="search" placeholder="Search name, roll number or email…" style="max-width:320px" aria-label="Search voters">
     <select id="status" aria-label="Filter by status" style="max-width:180px">
       <option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
     </select>
     <select id="sort" aria-label="Sort" style="max-width:180px">
-      <option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="student_id">Student ID</option>
+      <option value="newest">Newest first</option><option value="name">Name A–Z</option><option value="student_id">Roll number</option>
     </select>
   </form>
   <div id="list"><div class="loading">Loading…</div></div>
@@ -30,7 +30,7 @@
   <form id="voterForm" novalidate>
     <div class="field"><label for="f-name">Full name</label><input id="f-name" name="fullName"></div>
     <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email"></div>
-    <div class="field"><label for="f-sid">Student ID</label><input id="f-sid" name="studentId"></div>
+    <div class="field"><label for="f-sid">Roll number</label><input id="f-sid" name="studentId"></div>
     <div class="field" id="pwField"><label for="f-pw">Initial password (min 8)</label><input id="f-pw" name="password" type="password"></div>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn outline" id="cancel">Cancel</button><button class="btn" type="submit">Save</button></div>
   </form>
@@ -49,7 +49,7 @@
       pages = pagination.pages;
       $('#pageInfo').textContent = `${pagination.total} voters · Page ${pagination.page} of ${pages}`;
       $('#prev').disabled = page <= 1; $('#next').disabled = page >= pages;
-      $('#list').innerHTML = data.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Student ID</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      $('#list').innerHTML = data.length ? `<div class="table-wrap"><table><thead><tr><th>Name</th><th>Roll number</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
         ${data.map((v) => `<tr><td>${esc(v.full_name)}</td><td>${esc(v.student_id)}</td><td>${esc(v.email)}</td><td>${badge(v.approval_status)}</td>
           <td class="row">
             ${v.approval_status !== 'approved' ? `<button class="btn sm" data-act="approved" data-id="${v.id}">Approve</button>` : ''}

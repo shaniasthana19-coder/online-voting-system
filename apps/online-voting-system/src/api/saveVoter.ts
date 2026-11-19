@@ -15,13 +15,13 @@ export default createEndpoint({
     const studentId = input.studentId.trim().toUpperCase();
     if (fullName.length < 2 || fullName.length > 100) fail('Full name must be 2–100 characters.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail('Enter a valid email address.');
-    if (!/^[A-Z0-9-]{3,20}$/.test(studentId)) fail('Student ID must be 3–20 letters, numbers or dashes.');
+    if (!/^[A-Z0-9-]{3,20}$/.test(studentId)) fail('Roll number must be 3–20 letters, numbers or dashes.');
     const [byEmail, byId] = await Promise.all([
       zite.voterProfiles.findOne({ filters: { email } }),
       zite.voterProfiles.findOne({ filters: { studentId } }),
     ]);
     if (byEmail && byEmail.id !== input.id) fail('A voter with that email already exists.');
-    if (byId && byId.id !== input.id) fail('A voter with that student ID already exists.');
+    if (byId && byId.id !== input.id) fail('A voter with that roll number already exists.');
     if (input.id) {
       const existing = await zite.voterProfiles.findOne({ id: input.id });
       if (!existing) fail('Voter not found.');

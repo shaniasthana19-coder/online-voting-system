@@ -14,7 +14,7 @@
     <form id="regForm" novalidate>
       <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required></div>
       <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-      <div class="field"><label for="studentId">Student ID</label><input id="studentId" name="studentId" placeholder="e.g. CS2024-017" required></div>
+      <div class="field"><label for="studentId">Roll number</label><input id="studentId" name="studentId" placeholder="e.g. CS2024-017" required></div>
       <div class="field"><label for="password">Password (min 8 characters)</label><input id="password" name="password" type="password" autocomplete="new-password" required></div>
       <div class="field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required></div>
       <button class="btn" type="submit" style="width:100%">Register</button>
@@ -32,7 +32,7 @@
     const errors = [];
     if (v.fullName.length < 2) errors.push({ field: 'fullName', message: 'Enter your full name.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.push({ field: 'email', message: 'Enter a valid email address.' });
-    if (!/^[A-Za-z0-9-]{3,20}$/.test(v.studentId)) errors.push({ field: 'studentId', message: 'Student ID must be 3–20 letters, numbers or dashes.' });
+    if (!/^[A-Za-z0-9-]{3,20}$/.test(v.studentId)) errors.push({ field: 'studentId', message: 'Roll number must be 3–20 letters, numbers or dashes.' });
     if (v.password.length < 8) errors.push({ field: 'password', message: 'Password must be at least 8 characters.' });
     if (v.password !== v.confirmPassword) errors.push({ field: 'confirmPassword', message: 'Passwords do not match.' });
     showFieldErrors(f, errors); showAlert($('#msg'), '');

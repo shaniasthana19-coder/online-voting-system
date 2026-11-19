@@ -25,7 +25,7 @@
   (async () => {
     const me = await requireUser('voter');
     $('#hello').textContent = `Hi, ${me.fullName.split(' ')[0]}`;
-    $('#who').textContent = `Student ID ${me.studentId} · ${me.email}`;
+    $('#who').textContent = `Roll number ${me.studentId} · ${me.email}`;
     $('#approval').innerHTML = `<div class="card"><div class="row"><b>Approval status</b>${badge(me.approvalStatus)}</div><p class="muted" style="margin-bottom:0">${TEXT[me.approvalStatus]}</p></div>`;
     try { const { data } = await api('/elections'); $('#list').innerHTML = electionCards(data, me); }
     catch (e) { showAlert($('#list'), e.message); }

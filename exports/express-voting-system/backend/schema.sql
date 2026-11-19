@@ -38,6 +38,8 @@ CREATE TABLE elections (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   title       VARCHAR(150) NOT NULL,
   description TEXT NULL,
+  start_date  DATETIME NULL,
+  end_date    DATETIME NULL,
   status      ENUM('draft','active','closed','declared') NOT NULL DEFAULT 'draft',
   created_by  INT UNSIGNED NOT NULL,
   started_at  DATETIME NULL,

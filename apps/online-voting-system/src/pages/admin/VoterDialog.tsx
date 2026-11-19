@@ -48,7 +48,7 @@ export default function VoterDialog({ voter, open, onClose, onSaved }: { voter: 
             <Input id="v-email" type="email" disabled={!!voter?.linked} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </Field>
           {voter?.linked && <p className="-mt-2 text-xs text-muted-foreground">Email is fixed once the voter has signed in.</p>}
-          <Field id="v-sid" label="Student ID" error={errors.studentId}><Input id="v-sid" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} /></Field>
+          <Field id="v-sid" label="Roll number" error={errors.studentId}><Input id="v-sid" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} /></Field>
           {!voter && <p className="text-xs text-muted-foreground">Admin-created voters are approved. They sign in with this email and complete registration to link their account.</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>

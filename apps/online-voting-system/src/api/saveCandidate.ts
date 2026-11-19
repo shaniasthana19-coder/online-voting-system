@@ -17,7 +17,7 @@ export default createEndpoint({
     const studentId = input.studentId.trim().toUpperCase();
     const manifesto = input.manifesto.trim();
     if (name.length < 2 || name.length > 100) fail('Name must be 2–100 characters.');
-    if (!/^[A-Z0-9-]{3,20}$/.test(studentId)) fail('Student ID must be 3–20 letters, numbers or dashes.');
+    if (!/^[A-Z0-9-]{3,20}$/.test(studentId)) fail('Roll number must be 3–20 letters, numbers or dashes.');
     if (manifesto.length > 500) fail('Manifesto must be 500 characters or fewer.');
     const e = await zite.elections.findOne({ id: input.electionId });
     if (!e) fail('Election not found.');

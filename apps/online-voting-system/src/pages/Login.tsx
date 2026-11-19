@@ -19,7 +19,7 @@ export default function Login() {
       <div aria-hidden className="pointer-events-none absolute -top-32 left-1/3 h-72 w-[36rem] rounded-full bg-primary/10 blur-3xl" />
       <div className="relative grid md:grid-cols-2 md:divide-x divide-y md:divide-y-0">
         <Panel title="Voters"
-          text="Register with your student ID, get approved, and cast one vote for your class representative."
+          text="Register with your roll number, get approved, and cast one vote for your class representative."
           footer={<><p>Don't have an account?</p><Link to="/register" className="font-semibold text-primary hover:underline">Register as a voter</Link></>} />
         <Panel title="Admins" accent
           text="Approve voters, run elections, manage candidates and declare the final results."

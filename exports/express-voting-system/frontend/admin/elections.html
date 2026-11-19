@@ -18,6 +18,8 @@
   <form id="elForm" novalidate>
     <div class="field"><label for="f-title">Title</label><input id="f-title" name="title" maxlength="150"></div>
     <div class="field"><label for="f-desc">Description</label><textarea id="f-desc" name="description" rows="4" maxlength="1000"></textarea></div>
+    <div class="field"><label for="f-start">Start date</label><input id="f-start" name="start_date" type="datetime-local"></div>
+    <div class="field"><label for="f-end">End date</label><input id="f-end" name="end_date" type="datetime-local"></div>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn outline" id="cancel">Cancel</button><button class="btn" type="submit">Save</button></div>
   </form>
 </dialog>
@@ -60,14 +62,14 @@
     editingId = el?.id || null;
     const f = $('#elForm'); f.reset(); showFieldErrors(f); showAlert($('#dlgMsg'), '');
     $('#dlgTitle').textContent = el ? 'Edit election' : 'New election';
-    if (el) { f.title.value = el.title; f.description.value = el.description || ''; }
+    if (el) { f.title.value = el.title; f.description.value = el.description || ''; f.start_date.value = (el.start_date || '').slice(0, 16); f.end_date.value = (el.end_date || '').slice(0, 16); }
     $('#dlg').showModal();
   }
   $('#newBtn').onclick = () => openDialog(null);
   $('#cancel').onclick = () => $('#dlg').close();
   $('#elForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = e.target, body = { title: f.title.value.trim(), description: f.description.value.trim() };
+    const f = e.target, body = { title: f.title.value.trim(), description: f.description.value.trim(), start_date: f.start_date.value || null, end_date: f.end_date.value || null };
     if (body.title.length < 3) return showFieldErrors(f, [{ field: 'title', message: 'Title must be at least 3 characters.' }]);
     await withBusy(f.querySelector('[type=submit]'), 'Saving…', async () => {
       try {

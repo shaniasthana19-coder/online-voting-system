@@ -17,7 +17,7 @@ export default function VoterDashboard() {
   const s = info[p.approvalStatus] ?? info.Pending;
   return (
     <div>
-      <PageHeader title={`Hi, ${p.fullName.split(' ')[0]}`} subtitle={`Student ID ${p.studentId} · ${p.email}`} />
+      <PageHeader title={`Hi, ${p.fullName.split(' ')[0]}`} subtitle={`Roll number ${p.studentId} · ${p.email}`} />
       <div className="mb-8 flex items-start gap-4 rounded-2xl border bg-card p-5">
         <s.icon className="mt-0.5 h-6 w-6 shrink-0 text-primary" />
         <div>

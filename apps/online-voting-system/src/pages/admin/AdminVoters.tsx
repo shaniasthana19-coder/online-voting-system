@@ -54,20 +54,20 @@ export default function AdminVoters() {
     <div>
       <PageHeader title="Manage voters" subtitle="Approve registrations and keep voter records up to date." action={<Button onClick={() => setEditing(null)}><Plus className="h-4 w-4" /> Create voter</Button>} />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row">
-        <Input aria-label="Search voters" placeholder="Search name, student ID or email…" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-sm" />
+        <Input aria-label="Search voters" placeholder="Search name, roll number or email…" value={search} onChange={(e) => setSearch(e.target.value)} className="sm:max-w-sm" />
         <Select value={status} onValueChange={(v) => setStatus(v as Status)}>
           <SelectTrigger className="sm:w-44" aria-label="Filter by status"><SelectValue /></SelectTrigger>
           <SelectContent>{['All', 'Pending', 'Approved', 'Rejected'].map((s) => <SelectItem key={s} value={s}>{s === 'All' ? 'All statuses' : s}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={sort} onValueChange={setSort}>
           <SelectTrigger className="sm:w-44" aria-label="Sort"><SelectValue /></SelectTrigger>
-          <SelectContent><SelectItem value="newest">Newest first</SelectItem><SelectItem value="name">Name A–Z</SelectItem><SelectItem value="studentId">Student ID</SelectItem></SelectContent>
+          <SelectContent><SelectItem value="newest">Newest first</SelectItem><SelectItem value="name">Name A–Z</SelectItem><SelectItem value="studentId">Roll number</SelectItem></SelectContent>
         </Select>
       </div>
       {error ? <ErrorBox message={error} /> : !data ? <Loading /> : !data.voters.length ? <Empty title="No voters found">Try a different search or filter.</Empty> : (
         <div className="overflow-x-auto rounded-2xl border bg-card">
           <Table>
-            <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Student ID</TableHead><TableHead>Email</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Roll number</TableHead><TableHead>Email</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
             <TableBody>
               {data.voters.map((v) => (
                 <TableRow key={v.id}>

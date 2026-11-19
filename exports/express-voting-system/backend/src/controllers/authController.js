@@ -25,7 +25,7 @@ async function register(req, res) {
       `SELECT (SELECT COUNT(*) FROM users WHERE email = ?) AS emails,
               (SELECT COUNT(*) FROM voter_profiles WHERE student_id = ?) AS ids`, [email, studentId]);
     if (dupe[0].emails) throw new HttpError(409, 'That email is already registered.');
-    if (dupe[0].ids) throw new HttpError(409, 'That student ID is already registered.');
+    if (dupe[0].ids) throw new HttpError(409, 'That roll number is already registered.');
     const [u] = await conn.query('INSERT INTO users (role_id, full_name, email, password_hash) VALUES (?, ?, ?, ?)',
       [ROLE_VOTER, fullName, email, hash]);
     await conn.query('INSERT INTO voter_profiles (user_id, student_id) VALUES (?, ?)', [u.insertId, studentId]);

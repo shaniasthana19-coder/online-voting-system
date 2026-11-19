@@ -16,11 +16,14 @@ const STUDENT_ID = /^[A-Za-z0-9-]{3,20}$/;
 // Reusable field rules (opt = optional for PATCH)
 const fullName = (opt) => (opt ? body('fullName').optional() : body('fullName')).trim().isLength({ min: 2, max: 100 }).withMessage('Full name must be 2–100 characters.');
 const email = (opt) => (opt ? body('email').optional() : body('email')).trim().isEmail().withMessage('Enter a valid email address.').normalizeEmail().isLength({ max: 150 });
-const studentId = (opt, field = 'studentId') => (opt ? body(field).optional() : body(field)).trim().matches(STUDENT_ID).withMessage('Student ID must be 3–20 letters, numbers or dashes.').toUpperCase();
+const studentId = (opt, field = 'studentId') => (opt ? body(field).optional() : body(field)).trim().matches(STUDENT_ID).withMessage('Roll number must be 3–20 letters, numbers or dashes.').toUpperCase();
 const password = body('password').isLength({ min: 8, max: 72 }).withMessage('Password must be 8–72 characters.');
 const electionFields = (opt) => [
   (opt ? body('title').optional() : body('title')).trim().isLength({ min: 3, max: 150 }).withMessage('Title must be 3–150 characters.'),
   body('description').optional().trim().isLength({ max: 1000 }).withMessage('Description must be at most 1000 characters.'),
+  body('start_date').optional({ values: 'falsy' }).isISO8601().withMessage('Enter a valid start date.'),
+  body('end_date').optional({ values: 'falsy' }).isISO8601().withMessage('Enter a valid end date.')
+    .custom((end, { req }) => !req.body.start_date || new Date(end) > new Date(req.body.start_date)).withMessage('End date must be after start date.'),
 ];
 const candidateFields = (opt) => [
   (opt ? body('name').optional() : body('name')).trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2–100 characters.'),
